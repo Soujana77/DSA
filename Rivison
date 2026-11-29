@@ -1,0 +1,513 @@
+# DSA INTERVIEW REVISION – 20 QUESTIONS
+## Approach + Memory Tricks + Pattern Recognition
+
+---
+
+## 1. GROUP ANAGRAMS
+
+**Pattern:** Hash Map + Sorting
+
+**Approach:**
+- Every word is converted into a sorted character sequence.
+- Words having the same sorted sequence belong to the same anagram group.
+- Use the sorted word as the dictionary key.
+- Store the original words in the corresponding group.
+
+**Memory Trick:**
+"ANAGRAMS → SORT → SAME KEY → SAME GROUP"
+
+Example:
+eat, tea, ate → aet → same group
+
+**When to recognize:**
+When words contain the same letters but in different orders.
+
+---
+
+## 2. BEST TIME TO BUY AND SELL STOCK II
+
+**Pattern:** Greedy + Adjacent Differences
+
+**Approach:**
+- Compare today's price with yesterday's price.
+- If today's price is greater, collect the difference as profit.
+- Add every positive difference.
+
+**Memory Trick:**
+"UPHILL = PROFIT, DOWNHILL = IGNORE"
+
+If prices rise from 2 → 5, profit = 3.
+If prices fall from 5 → 3, ignore.
+
+**When to recognize:**
+When multiple buying and selling transactions are allowed and you want maximum profit.
+
+---
+
+## 3. PRODUCT OF ARRAY EXCEPT SELF
+
+**Pattern:** Prefix Product + Suffix Product
+
+**Approach:**
+- First calculate the product of all elements to the left of each position.
+- Then multiply it by the product of all elements to the right.
+- Do not use division.
+
+**Memory Trick:**
+"LEFT PRODUCT × RIGHT PRODUCT = ANSWER"
+
+Think:
+- First pass → left
+- Second pass → right
+
+**When to recognize:**
+When the answer at each index depends on all the other elements, excluding itself.
+
+---
+
+## 4. 3SUM
+
+**Pattern:** Sorting + Two Pointers
+
+**Approach:**
+- Sort the array.
+- Fix one element.
+- Use two pointers to find the other two elements.
+- If the sum is too small → move left pointer forward.
+- If the sum is too large → move right pointer backward.
+- Skip duplicates.
+
+**Memory Trick:**
+"FIX ONE → MOVE TWO → ZERO"
+
+- Small sum → LEFT++
+- Large sum → RIGHT--
+
+**When to recognize:**
+Finding three numbers whose sum equals a target, commonly zero.
+
+---
+
+## 5. TOP K FREQUENT ELEMENTS
+
+**Pattern:** Hash Map + Heap
+
+**Approach:**
+- Count the frequency of every number using a dictionary.
+- Use a heap to efficiently select the most frequent elements.
+- Return the top K elements.
+
+**Memory Trick:**
+"COUNT FIRST → RANK NEXT → TAKE K"
+
+Dictionary = counting
+Heap = selecting highest frequency
+
+**When to recognize:**
+When asked for the most frequent, highest frequency, top K, or most common elements.
+
+---
+
+## 6. FIND PEAK ELEMENT
+
+**Pattern:** Binary Search
+
+**Approach:**
+- Find the middle element.
+- Compare it with its right neighbor.
+- If the right neighbor is greater → move right.
+- Otherwise → move left, including the middle.
+- Continue until a peak is found.
+
+**Memory Trick:**
+"FOLLOW THE UPHILL"
+
+If the slope rises to the right, go right.
+Otherwise, go left.
+
+**When to recognize:**
+Finding a peak efficiently without checking every element.
+
+---
+
+## 7. REVERSE LINKED LIST IN GROUPS OF K
+
+**Pattern:** Pointer Manipulation
+
+**Approach:**
+- Take one group of K nodes.
+- Reverse the links within that group.
+- Save the next node before changing links.
+- Connect the reversed group to the previous group.
+- Repeat for the remaining groups.
+
+**Memory Trick:**
+"SAVE → REVERSE → CONNECT → REPEAT"
+
+The most important pointer sequence:
+
+1. Save next node.
+2. Reverse current link.
+3. Move previous forward.
+4. Move current forward.
+
+**When to recognize:**
+When linked-list nodes must be reversed in groups, blocks, or chunks.
+
+---
+
+## 8. PALINDROME LINKED LIST
+
+**Pattern:** Fast & Slow Pointers + Reversal
+
+**Approach:**
+- Find the middle using slow and fast pointers.
+- Reverse the second half of the linked list.
+- Compare the first half and reversed second half.
+- If all corresponding values match → palindrome.
+
+**Memory Trick:**
+"FIND MIDDLE → REVERSE HALF → COMPARE"
+
+**When to recognize:**
+Checking whether a linked list reads the same forward and backward.
+
+---
+
+## 9. LENGTH OF CYCLE IN LINKED LIST
+
+**Pattern:** Floyd's Cycle Detection + Counting
+
+**Approach:**
+- Slow pointer moves one step.
+- Fast pointer moves two steps.
+- If they meet, a cycle exists.
+- From the meeting point, travel around the cycle and count nodes until returning to the meeting point.
+
+**Memory Trick:**
+"MEET → COUNT THE LOOP"
+
+Slow = 1 step
+Fast = 2 steps
+
+**When to recognize:**
+Detecting a loop or finding the size of a cycle in a linked list.
+
+---
+
+## 10. MIN STACK
+
+**Pattern:** Two Stacks
+
+**Approach:**
+- Main stack stores all values.
+- Minimum stack stores the minimum values so far.
+- When pushing a new minimum, push it into the minimum stack.
+- When popping the minimum from the main stack, remove it from the minimum stack too.
+
+**Memory Trick:**
+"ONE STACK STORES EVERYTHING, ONE STACK STORES MINIMUMS"
+
+Main stack → normal values
+Min stack → minimum values
+
+**When to recognize:**
+When you need stack operations AND constant-time access to the minimum value.
+
+---
+
+## 11. NEXT GREATER ELEMENT II
+
+**Pattern:** Monotonic Stack + Circular Array
+
+**Approach:**
+- Use a stack to store indices whose next greater element is not found yet.
+- Traverse the array twice to simulate circularity.
+- If the current value is greater than the value at the index on top of the stack, resolve that index.
+- Store the current value as its next greater element.
+- Unresolved elements remain -1.
+
+**Memory Trick:**
+"DOUBLE TRAVERSAL → POP SMALLER → FILL ANSWER"
+
+Stack = unresolved indices
+
+**When to recognize:**
+When an element needs the next greater element to its right, and the array is circular.
+
+---
+
+## 12. SCORE OF PARENTHESES
+
+**Pattern:** Stack + Nested Calculation
+
+**Rules:**
+- () = 1
+- AB = A + B
+- (A) = 2 × A
+
+**Approach:**
+- Push 0 when opening a parenthesis.
+- When closing, pop the inner score.
+- If the inner score is 0, it is a primitive pair → score 1.
+- Otherwise, double the inner score.
+- Add the result to the outer score.
+
+**Memory Trick:**
+"EMPTY PAIR = 1, NONEMPTY PAIR = DOUBLE"
+
+**When to recognize:**
+When balanced parentheses represent nested values, scores, or expressions.
+
+---
+
+## 13. SMALLEST SUBSEQUENCE OF DISTINCT CHARACTERS
+
+**Pattern:** Greedy + Monotonic Stack + Set
+
+**Approach:**
+- Record the last occurrence of every character.
+- Traverse the string.
+- Skip a character if it is already in the stack.
+- If the stack's last character is larger than the current character and occurs again later, remove it.
+- Push the current character.
+
+**Memory Trick:**
+"SMALLER CHARACTER WINS — IF THE BIGGER ONE RETURNS LATER"
+
+Three structures:
+- Last occurrence dictionary → Can I remove it safely?
+- Stack → Current answer
+- Set → Have I already included it?
+
+**When to recognize:**
+When you need the lexicographically smallest result while keeping each distinct character only once.
+
+---
+
+## 14. BINARY TREE ZIGZAG LEVEL ORDER
+
+**Pattern:** BFS + Alternate Reversal
+
+**Approach:**
+- Use a queue for level-order traversal.
+- Collect all values for the current level.
+- Reverse every alternate level.
+- Toggle the direction after each level.
+
+**Memory Trick:**
+"BFS → COLLECT → REVERSE → TOGGLE"
+
+Direction:
+Left → Right
+Right → Left
+Left → Right
+
+**When to recognize:**
+When tree traversal must alternate direction at every level.
+
+---
+
+## 15. BINARY TREE RIGHT SIDE VIEW
+
+**Pattern:** BFS + Last Node of Each Level
+
+**Approach:**
+- Traverse the tree level by level.
+- Calculate the size of each level.
+- The last node processed in that level is visible from the right.
+- Add that node to the answer.
+
+**Memory Trick:**
+"LAST NODE OF EVERY LEVEL"
+
+**When to recognize:**
+When asked what is visible from the right side of a binary tree.
+
+---
+
+## 16. PATH SUM II
+
+**Pattern:** DFS + Backtracking
+
+**Approach:**
+- Traverse from root to leaf.
+- Add the current node value to the path.
+- Reduce the remaining target sum.
+- At a leaf, check whether the remaining sum is zero.
+- If valid, save a copy of the path.
+- Remove the current node from the path when returning.
+
+**Memory Trick:**
+"ADD → EXPLORE → SAVE → UNDO"
+
+ADD = path.append()
+EXPLORE = DFS
+SAVE = path.copy()
+UNDO = path.pop()
+
+**When to recognize:**
+When you need all paths satisfying a condition, not just one path.
+
+---
+
+## 17. MAXIMUM WIDTH OF BINARY TREE
+
+**Pattern:** BFS + Positional Indexing
+
+**Approach:**
+- Use BFS.
+- Assign each node a position/index as if the tree were a complete binary tree.
+- Left child → 2 × index
+- Right child → 2 × index + 1
+- Width = last index − first index + 1 at each level.
+- Track the maximum width.
+
+**Memory Trick:**
+"POSITION → FIRST & LAST → SUBTRACT + 1"
+
+Remember:
+Width includes gaps between nodes.
+
+**When to recognize:**
+When the width of a tree level includes missing nodes or empty gaps.
+
+---
+
+## 18. VALIDATE BST
+
+**Pattern:** DFS + Range Boundaries
+
+**Approach:**
+- Each node must be within a valid minimum and maximum range.
+- Start with negative infinity and positive infinity.
+- For the left child, update the maximum to the current node's value.
+- For the right child, update the minimum to the current node's value.
+- If any node violates its range, return False.
+
+**Memory Trick:**
+"EVERY NODE MUST OBEY ITS ANCESTORS"
+
+Left:
+(minimum, current value)
+
+Right:
+(current value, maximum)
+
+**When to recognize:**
+When checking whether a tree follows the Binary Search Tree rules globally, not just locally.
+
+---
+
+## 19. KTH SMALLEST ELEMENT IN BST
+
+**Pattern:** Inorder Traversal + Stack
+
+**Approach:**
+- Inorder traversal visits a BST in ascending order.
+- Visit nodes in this order: Left → Root → Right.
+- Decrease K for every visited node.
+- When K reaches zero, return that node's value.
+
+**Memory Trick:**
+"BST + INORDER = SORTED ORDER"
+
+Then:
+"COUNT → K = 0 → RETURN"
+
+**When to recognize:**
+Finding the Kth smallest or rank-based element in a BST.
+
+---
+
+## 20. LOWEST COMMON ANCESTOR IN BST
+
+**Pattern:** BST Directional Search
+
+**Approach:**
+- Start from the root.
+- If both nodes are smaller than current → go left.
+- If both nodes are greater than current → go right.
+- Otherwise, current node is the LCA.
+
+**Memory Trick:**
+"BOTH LEFT → GO LEFT
+BOTH RIGHT → GO RIGHT
+SPLIT → ANSWER"
+
+**When to recognize:**
+Finding the lowest common ancestor of two nodes in a BST.
+
+---
+
+# FINAL PATTERN RECOGNITION CHEAT SHEET
+
+ARRAYS:
+- Group Anagrams → Dictionary + Sorted key
+- Stock II → Greedy + Positive differences
+- Product Except Self → Prefix + Suffix
+- 3Sum → Sorting + Two pointers
+- Top K Frequent → Frequency + Heap
+- Peak Element → Binary Search
+
+LINKED LIST:
+- Reverse K Groups → Pointer manipulation
+- Palindrome → Midpoint + Reverse + Compare
+- Cycle Length → Floyd + Count
+
+STACK:
+- Min Stack → Two stacks
+- Next Greater II → Monotonic stack + Circular
+- Score Parentheses → Stack + Nested scoring
+- Smallest Subsequence → Greedy + Stack + Set
+
+BINARY TREE:
+- Zigzag → BFS + Reverse alternate levels
+- Right View → BFS + Last node
+- Path Sum II → DFS + Backtracking
+- Maximum Width → BFS + Position indices
+
+BST:
+- Validate BST → DFS + Range boundaries
+- Kth Smallest → Inorder + Counter
+- LCA → BST directional search
+
+---
+
+# 20 ONE-LINE MEMORY REVISION
+
+1. Group Anagrams → SORT LETTERS, GROUP SAME KEYS.
+2. Stock II → ADD EVERY POSITIVE PRICE DIFFERENCE.
+3. Product Except Self → LEFT PRODUCT × RIGHT PRODUCT.
+4. 3Sum → FIX ONE, MOVE TWO.
+5. Top K Frequent → COUNT, HEAP, TAKE K.
+6. Peak Element → FOLLOW THE UPHILL.
+7. Reverse K Groups → SAVE, REVERSE, CONNECT.
+8. Palindrome → MIDDLE, REVERSE HALF, COMPARE.
+9. Cycle Length → MEET, THEN COUNT.
+10. Min Stack → NORMAL STACK + MIN STACK.
+11. Next Greater II → DOUBLE LOOP, MONOTONIC STACK.
+12. Score Parentheses → EMPTY PAIR = 1, OTHERWISE DOUBLE.
+13. Smallest Subsequence → REMOVE BIGGER IF IT RETURNS LATER.
+14. Zigzag → BFS, ALTERNATE REVERSAL.
+15. Right View → LAST NODE OF EACH LEVEL.
+16. Path Sum II → ADD, EXPLORE, SAVE, UNDO.
+17. Maximum Width → LAST INDEX − FIRST INDEX + 1.
+18. Validate BST → CHECK EVERY NODE'S RANGE.
+19. Kth Smallest → INORDER + COUNT K.
+20. LCA in BST → BOTH LEFT, BOTH RIGHT, OR SPLIT.
+
+---
+
+# INTERVIEW STRATEGY
+
+When you see a problem:
+
+1. Identify whether it is an array, linked list, stack, tree, or BST.
+2. Look for the pattern you memorized.
+3. Explain the approach in 2–3 sentences before writing code.
+4. Write the variables and initialize them.
+5. Trace the code on a small example.
+6. State the time and space complexity.
+
+**Don't try to remember all 20 codes line by line. Remember the trigger, the pattern, and the memory trick. That is what will help you reconstruct the code during a pen-and-paper interview.**
