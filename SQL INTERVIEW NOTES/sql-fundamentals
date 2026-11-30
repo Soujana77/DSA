@@ -1,0 +1,285 @@
+# SQL INTERVIEW NOTES – PART 1
+## Concepts 1–4: SQL Fundamentals
+
+---
+
+# 1. INTRODUCTION TO SQL
+
+### What is SQL?
+SQL (Structured Query Language) is a language used to communicate with relational databases. It is used to store, retrieve, manipulate, and manage data.
+
+### What is a database?
+A database is an organized collection of data stored electronically.
+
+### What is a table?
+A table stores data in rows and columns.
+
+- Row → One complete record.
+- Column → One attribute or field.
+- Primary Key → Uniquely identifies a row.
+
+### Example Table: Students
+
+| student_id | name | age | department |
+|---|---|---|---|
+| 1 | Asha | 20 | CSE |
+| 2 | Ravi | 21 | ECE |
+| 3 | Neha | 19 | CSE |
+
+### SQL Command Categories
+
+**DDL – Data Definition Language**
+Used to define or modify database structure.
+- CREATE
+- ALTER
+- DROP
+- TRUNCATE
+
+**DML – Data Manipulation Language**
+Used to manipulate table data.
+- INSERT
+- UPDATE
+- DELETE
+
+**DQL – Data Query Language**
+Used to retrieve data.
+- SELECT
+
+**DCL – Data Control Language**
+Used to manage permissions.
+- GRANT
+- REVOKE
+
+**TCL – Transaction Control Language**
+Used to manage transactions.
+- COMMIT
+- ROLLBACK
+- SAVEPOINT
+
+### Memory Trick:
+DDL = Design  
+DML = Modify  
+DQL = Query  
+DCL = Control  
+TCL = Transaction
+
+---
+
+# 2. SQL DATA TYPES
+
+Data types specify what kind of data a column can store.
+
+### Numeric Data Types
+- INT – Whole numbers
+- BIGINT – Large whole numbers
+- DECIMAL(p,s) – Exact decimal numbers
+- FLOAT – Approximate decimal numbers
+
+Example:
+```sql
+age INT,
+salary DECIMAL(10,2)
+```
+
+### String Data Types
+- CHAR(n) – Fixed-length string
+- VARCHAR(n) – Variable-length string
+- TEXT – Large text
+
+Example:
+```sql
+name VARCHAR(100),
+gender CHAR(1),
+description TEXT
+```
+
+### Date and Time Data Types
+- DATE – Date only
+- TIME – Time only
+- DATETIME – Date and time
+- TIMESTAMP – Date and time value, with database-specific behavior
+
+Example:
+```sql
+joining_date DATE,
+created_at TIMESTAMP
+```
+
+### Memory Trick:
+- INT → Integer
+- VARCHAR → Variable text
+- DATE → Date
+- DECIMAL → Exact money/decimal values
+
+---
+
+# 3. SQL CONSTRAINTS
+
+Constraints are rules applied to columns to ensure the correctness and integrity of data.
+
+### 1. PRIMARY KEY
+Uniquely identifies every row.
+
+- Cannot contain NULL.
+- Cannot contain duplicate values.
+- Only one primary key constraint per table (it may consist of multiple columns).
+
+```sql
+student_id INT PRIMARY KEY
+```
+
+### 2. FOREIGN KEY
+Connects one table to another and maintains referential integrity.
+
+```sql
+department_id INT,
+FOREIGN KEY (department_id)
+REFERENCES Departments(department_id)
+```
+
+### 3. UNIQUE
+Ensures values are unique in the constrained column or combination of columns.
+
+```sql
+email VARCHAR(100) UNIQUE
+```
+
+### 4. NOT NULL
+Prevents a column from having NULL values.
+
+```sql
+name VARCHAR(100) NOT NULL
+```
+
+### 5. CHECK
+Ensures a value satisfies a specified condition.
+
+```sql
+age INT CHECK (age >= 18)
+```
+
+### 6. DEFAULT
+Assigns a default value when one is not supplied.
+
+```sql
+status VARCHAR(20) DEFAULT 'Active'
+```
+
+### Memory Trick:
+- PRIMARY KEY → Unique identity
+- FOREIGN KEY → Relationship
+- UNIQUE → No duplicates
+- NOT NULL → Must have value
+- CHECK → Condition
+- DEFAULT → Automatic value
+
+---
+
+# 4. SELECT, WHERE, AND ORDER BY
+
+These are among the most frequently used SQL statements.
+
+## SELECT
+Retrieves data from a table.
+
+```sql
+SELECT * FROM Students;
+```
+
+`*` means all columns.
+
+To select particular columns:
+
+```sql
+SELECT name, age FROM Students;
+```
+
+## WHERE
+Filters rows based on a condition.
+
+```sql
+SELECT * FROM Students
+WHERE age > 20;
+```
+
+### Operators used with WHERE
+
+| Operator | Meaning |
+|---|---|
+| = | Equal |
+| != or <> | Not equal |
+| > | Greater than |
+| < | Less than |
+| >= | Greater than or equal |
+| <= | Less than or equal |
+| AND | Both conditions must be true |
+| OR | Either condition can be true |
+| NOT | Reverses a condition |
+
+Example:
+
+```sql
+SELECT * FROM Students
+WHERE department = 'CSE' AND age > 19;
+```
+
+## ORDER BY
+Sorts the result.
+
+Ascending order:
+```sql
+SELECT * FROM Students
+ORDER BY age ASC;
+```
+
+Descending order:
+```sql
+SELECT * FROM Students
+ORDER BY age DESC;
+```
+
+ASC = Small to large / A to Z  
+DESC = Large to small / Z to A
+
+## LIMIT
+Restricts the number of returned rows. Supported in MySQL and several other databases.
+
+```sql
+SELECT * FROM Students
+LIMIT 3;
+```
+
+Returns only 3 rows.
+
+### Memory Trick:
+SELECT → What to see  
+WHERE → Which rows  
+ORDER BY → What order  
+LIMIT → How many
+
+---
+
+# QUICK REVISION
+
+1. SQL is used to manage relational databases.
+2. A table contains rows and columns.
+3. SQL has five common command categories: DDL, DML, DQL, DCL, TCL.
+4. Data types define what a column stores.
+5. Constraints protect data correctness.
+6. SELECT retrieves data.
+7. WHERE filters data.
+8. ORDER BY sorts data.
+9. LIMIT restricts the result count.
+
+# PRACTICE QUESTIONS
+
+1. What is SQL?
+2. Differentiate between DDL and DML.
+3. What is the difference between CHAR and VARCHAR?
+4. What is a primary key?
+5. What is a foreign key?
+6. Difference between PRIMARY KEY and UNIQUE?
+7. What is the purpose of CHECK?
+8. Write a query to display all students belonging to CSE.
+9. Write a query to display students older than 20.
+10. Write a query to display the top 5 students ordered by age in descending order.
