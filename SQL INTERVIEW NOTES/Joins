@@ -1,0 +1,293 @@
+# SQL INTERVIEW NOTES – PART 3
+## Concepts 9–12: JOINS, SELF JOIN, UNION
+
+---
+
+# 9. INTRODUCTION TO SQL JOINS
+
+### What is a JOIN?
+
+A JOIN is used to combine data from two or more tables based on a related column.
+
+Consider these two tables.
+
+### Employees Table
+
+| emp_id | name | dept_id |
+|---|---|---|
+| 1 | Asha | 101 |
+| 2 | Ravi | 102 |
+| 3 | Neha | 103 |
+| 4 | Aman | NULL |
+
+### Departments Table
+
+| dept_id | department |
+|---|---|
+| 101 | CSE |
+| 102 | ECE |
+| 104 | ISE |
+
+The common column is `dept_id`.
+
+There are different types of JOINs depending on which rows you want in the result.
+
+---
+
+# 10. TYPES OF SQL JOINS
+
+## 1. INNER JOIN
+
+Returns only the matching rows from both tables.
+
+```sql
+SELECT Employees.name, Departments.department
+FROM Employees
+INNER JOIN Departments
+ON Employees.dept_id = Departments.dept_id;
+```
+
+### Output
+
+| name | department |
+|---|---|
+| Asha | CSE |
+| Ravi | ECE |
+
+Neha is excluded because department 103 does not exist in the Departments table.
+
+Aman is excluded because his department ID is NULL.
+
+**Memory Trick:**
+INNER JOIN = ONLY COMMON MATCHES.
+
+---
+
+## 2. LEFT JOIN (LEFT OUTER JOIN)
+
+Returns all rows from the left table and matching rows from the right table.
+
+If there is no match, right-table columns contain NULL.
+
+```sql
+SELECT Employees.name, Departments.department
+FROM Employees
+LEFT JOIN Departments
+ON Employees.dept_id = Departments.dept_id;
+```
+
+### Output
+
+| name | department |
+|---|---|
+| Asha | CSE |
+| Ravi | ECE |
+| Neha | NULL |
+| Aman | NULL |
+
+**Memory Trick:**
+LEFT JOIN = ALL LEFT + MATCHING RIGHT.
+
+---
+
+## 3. RIGHT JOIN (RIGHT OUTER JOIN)
+
+Returns all rows from the right table and matching rows from the left table.
+
+If there is no match, left-table columns contain NULL.
+
+```sql
+SELECT Employees.name, Departments.department
+FROM Employees
+RIGHT JOIN Departments
+ON Employees.dept_id = Departments.dept_id;
+```
+
+### Output
+
+| name | department |
+|---|---|
+| Asha | CSE |
+| Ravi | ECE |
+| NULL | ISE |
+
+**Memory Trick:**
+RIGHT JOIN = ALL RIGHT + MATCHING LEFT.
+
+---
+
+## 4. FULL OUTER JOIN
+
+Returns all rows from both tables.
+
+- Matching rows are combined.
+- Unmatched rows from either table are also included.
+- Missing values are shown as NULL.
+
+```sql
+SELECT Employees.name, Departments.department
+FROM Employees
+FULL OUTER JOIN Departments
+ON Employees.dept_id = Departments.dept_id;
+```
+
+### Output
+
+| name | department |
+|---|---|
+| Asha | CSE |
+| Ravi | ECE |
+| Neha | NULL |
+| Aman | NULL |
+| NULL | ISE |
+
+**Memory Trick:**
+FULL JOIN = EVERYTHING FROM BOTH TABLES.
+
+Note: MySQL does not directly support FULL OUTER JOIN. It can be emulated using LEFT JOIN UNION RIGHT JOIN.
+
+---
+
+# 11. SELF JOIN
+
+### What is a SELF JOIN?
+
+A SELF JOIN is used to join a table with itself.
+
+It is useful when rows in the same table are related to one another.
+
+### Example: Employees Table
+
+| emp_id | name | manager_id |
+|---|---|---|
+| 1 | Asha | NULL |
+| 2 | Ravi | 1 |
+| 3 | Neha | 1 |
+| 4 | Aman | 2 |
+
+Here, `manager_id` refers to another employee's `emp_id`.
+
+### Query: Display each employee with their manager's name.
+
+```sql
+SELECT E.name AS Employee,
+       M.name AS Manager
+FROM Employees E
+LEFT JOIN Employees M
+ON E.manager_id = M.emp_id;
+```
+
+### Output
+
+| Employee | Manager |
+|---|---|
+| Asha | NULL |
+| Ravi | Asha |
+| Neha | Asha |
+| Aman | Ravi |
+
+### Explanation
+
+- `E` represents the employee.
+- `M` represents the manager.
+- Both are aliases for the same Employees table.
+- `E.manager_id = M.emp_id` connects each employee to their manager.
+
+**Memory Trick:**
+SELF JOIN = SAME TABLE + TWO ALIASES.
+
+---
+
+# 12. UNION AND UNION ALL
+
+Both UNION and UNION ALL combine the results of two SELECT queries vertically.
+
+## 1. UNION
+
+Combines results and removes duplicate rows.
+
+```sql
+SELECT name FROM Employees
+UNION
+SELECT name FROM Managers;
+```
+
+## 2. UNION ALL
+
+Combines results and keeps duplicate rows.
+
+```sql
+SELECT name FROM Employees
+UNION ALL
+SELECT name FROM Managers;
+```
+
+### Difference Between UNION and UNION ALL
+
+| UNION | UNION ALL |
+|---|---|
+| Removes duplicates | Keeps duplicates |
+| Removes duplicate rows | Retains all rows |
+| May take more processing | Usually faster |
+
+### Important Rules
+
+For UNION and UNION ALL:
+
+1. Both SELECT queries must return the same number of columns.
+2. Corresponding columns must have compatible data types.
+3. Column names in the result are generally taken from the first SELECT query.
+
+**Memory Trick:**
+UNION = COMBINE + REMOVE DUPLICATES.
+
+UNION ALL = COMBINE + KEEP EVERYTHING.
+
+---
+
+# QUICK REVISION
+
+| Concept | Meaning | Memory Trick |
+|---|---|---|
+| INNER JOIN | Only matching rows | Common only |
+| LEFT JOIN | All left + matching right | Left survives |
+| RIGHT JOIN | All right + matching left | Right survives |
+| FULL JOIN | All rows from both | Everything |
+| SELF JOIN | Table joined with itself | Same table |
+| UNION | Combine and remove duplicates | Unique results |
+| UNION ALL | Combine and keep duplicates | All results |
+
+---
+
+# IMPORTANT INTERVIEW QUESTIONS
+
+1. What is a JOIN in SQL?
+2. Difference between INNER JOIN and LEFT JOIN?
+3. Difference between LEFT JOIN and RIGHT JOIN?
+4. What is FULL OUTER JOIN?
+5. Does MySQL support FULL OUTER JOIN directly?
+6. What is a SELF JOIN?
+7. What is the purpose of table aliases?
+8. Difference between UNION and UNION ALL?
+9. What conditions must be satisfied to use UNION?
+10. Write a query to display employee names with their department names.
+11. Write a query to display employees who do not belong to any department.
+12. Write a query to display employees along with their managers.
+
+---
+
+# FINAL MEMORY TRICK
+
+INNER → COMMON ONLY.
+
+LEFT → LEFT ALL.
+
+RIGHT → RIGHT ALL.
+
+FULL → BOTH ALL.
+
+SELF → SAME TABLE.
+
+UNION → REMOVE DUPLICATES.
+
+UNION ALL → KEEP DUPLICATES.
