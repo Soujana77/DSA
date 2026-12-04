@@ -1,0 +1,329 @@
+# SQL INTERVIEW NOTES – PART 4
+## Concepts 13–16: SUBQUERIES AND SQL OPERATORS
+
+---
+
+# 13. SUBQUERIES (NESTED QUERIES)
+
+### What is a Subquery?
+
+A subquery is a query written inside another SQL query.
+
+The inner query executes to provide a result that the outer query uses.
+
+It is also called a nested query.
+
+### Example Table: Employees
+
+| emp_id | name | salary | department |
+|---|---|---:|---|
+| 1 | Asha | 30000 | CSE |
+| 2 | Ravi | 50000 | ECE |
+| 3 | Neha | 40000 | CSE |
+| 4 | Aman | 60000 | ECE |
+
+### Question: Find employees earning more than the average salary.
+
+```sql
+SELECT name, salary
+FROM Employees
+WHERE salary > (
+    SELECT AVG(salary)
+    FROM Employees
+);
+```
+
+### How it works
+
+**Inner query:**
+```sql
+SELECT AVG(salary)
+FROM Employees;
+```
+
+Average salary = 45000.
+
+**Outer query:**
+```sql
+SELECT name, salary
+FROM Employees
+WHERE salary > 45000;
+```
+
+Output:
+
+| name | salary |
+|---|---:|
+| Ravi | 50000 |
+| Aman | 60000 |
+
+### Types of Subqueries
+
+**1. Single-row subquery**
+
+Returns one row.
+
+Example: Find employees earning more than the average salary.
+
+**2. Multiple-row subquery**
+
+Returns multiple rows.
+
+Example: Find employees working in departments located in a particular set of locations.
+
+**3. Scalar subquery**
+
+Returns exactly one value (one row and one column).
+
+**4. Correlated subquery**
+
+Depends on the outer query and is evaluated using values from its current row.
+
+### Memory Trick
+
+SUBQUERY = QUERY INSIDE QUERY.
+
+Inner query → Finds the value.
+
+Outer query → Uses the value.
+
+---
+
+# 14. IN AND NOT IN OPERATORS
+
+## IN Operator
+
+IN checks whether a value matches any value in a given list or subquery result.
+
+### Example: Find employees belonging to CSE or ECE.
+
+```sql
+SELECT *
+FROM Employees
+WHERE department IN ('CSE', 'ECE');
+```
+
+It is equivalent to:
+
+```sql
+SELECT *
+FROM Employees
+WHERE department = 'CSE'
+OR department = 'ECE';
+```
+
+### IN with a Subquery
+
+```sql
+SELECT name
+FROM Employees
+WHERE department IN (
+    SELECT department
+    FROM Departments
+    WHERE location = 'Bengaluru'
+);
+```
+
+The inner query finds departments located in Bengaluru. The outer query finds employees belonging to those departments.
+
+## NOT IN Operator
+
+NOT IN selects values that do not match any value in the given list or subquery result.
+
+```sql
+SELECT *
+FROM Employees
+WHERE department NOT IN ('CSE', 'ECE');
+```
+
+### Important Note
+
+Be careful when using `NOT IN` with a subquery that might return NULL. NULL can make the comparison evaluate to UNKNOWN, resulting in unexpected filtering. `NOT EXISTS` is often safer for this situation.
+
+### Memory Trick
+
+IN = MATCH ANY ONE.
+
+NOT IN = MATCH NONE.
+
+---
+
+# 15. EXISTS AND NOT EXISTS
+
+## EXISTS
+
+EXISTS checks whether a subquery returns at least one row.
+
+If at least one row exists, it returns TRUE.
+
+### Example
+
+Find departments that have at least one employee.
+
+```sql
+SELECT *
+FROM Departments D
+WHERE EXISTS (
+    SELECT 1
+    FROM Employees E
+    WHERE E.dept_id = D.dept_id
+);
+```
+
+### Explanation
+
+1. SQL checks a department.
+2. The inner query searches for an employee with the same department ID.
+3. If a matching employee exists, that department is returned.
+4. If no matching employee exists, it is excluded.
+
+`SELECT 1` is commonly used because EXISTS only checks whether a row exists; it does not need the actual column values.
+
+## NOT EXISTS
+
+NOT EXISTS checks whether the subquery returns no rows.
+
+### Example: Find departments having no employees.
+
+```sql
+SELECT *
+FROM Departments D
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Employees E
+    WHERE E.dept_id = D.dept_id
+);
+```
+
+### Memory Trick
+
+EXISTS = AT LEAST ONE MATCH.
+
+NOT EXISTS = NO MATCH.
+
+---
+
+# 16. ANY AND ALL OPERATORS
+
+These operators compare a value with the results returned by a subquery.
+
+## ANY
+
+ANY means the condition must be true for at least one value returned by the subquery.
+
+### Example
+
+Find employees earning more than at least one employee in department 101.
+
+```sql
+SELECT *
+FROM Employees
+WHERE salary > ANY (
+    SELECT salary
+    FROM Employees
+    WHERE dept_id = 101
+);
+```
+
+Suppose department 101 has salaries:
+
+30000, 40000, 50000
+
+The condition:
+
+```sql
+salary > ANY (30000, 40000, 50000)
+```
+
+is true if the salary is greater than at least one of those values.
+
+In this example, a salary greater than 30000 satisfies the condition.
+
+## ALL
+
+ALL means the condition must be true for every value returned by the subquery.
+
+### Example
+
+Find employees earning more than every employee in department 101.
+
+```sql
+SELECT *
+FROM Employees
+WHERE salary > ALL (
+    SELECT salary
+    FROM Employees
+    WHERE dept_id = 101
+);
+```
+
+Using the same salaries:
+
+30000, 40000, 50000
+
+The employee's salary must be greater than 50000.
+
+### Difference Between ANY and ALL
+
+| ANY | ALL |
+|---|---|
+| At least one value | Every value |
+| One match is enough | All comparisons must be true |
+| More flexible condition | Stricter condition |
+
+### Memory Trick
+
+ANY = AT LEAST ONE.
+
+ALL = EVERY SINGLE ONE.
+
+---
+
+# QUICK REVISION
+
+| Concept | Purpose | Memory Trick |
+|---|---|---|
+| Subquery | Query inside another query | Inner + Outer |
+| Single-row subquery | Returns one row | One result row |
+| Correlated subquery | Depends on outer query | Outer controls inner |
+| IN | Matches any listed value | Any match |
+| NOT IN | Excludes listed values | No listed match |
+| EXISTS | Checks if rows exist | At least one |
+| NOT EXISTS | Checks if no rows exist | Zero matches |
+| ANY | Condition true for at least one value | One is enough |
+| ALL | Condition true for every value | Every one |
+
+---
+
+# IMPORTANT INTERVIEW QUESTIONS
+
+1. What is a subquery?
+2. What is the difference between a subquery and a correlated subquery?
+3. What is a scalar subquery?
+4. Can a subquery return multiple rows?
+5. What is the difference between IN and EXISTS?
+6. What is the difference between NOT IN and NOT EXISTS?
+7. What does EXISTS return?
+8. Why is SELECT 1 used inside EXISTS?
+9. Difference between ANY and ALL?
+10. Write a query to find employees earning more than the average salary.
+11. Write a query to find departments having no employees.
+12. Write a query to find employees earning more than every employee in department 101.
+
+---
+
+# FINAL MEMORY TRICK
+
+SUBQUERY → QUERY INSIDE QUERY.
+
+IN → ANY VALUE IN THE LIST.
+
+NOT IN → EXCLUDE THE LIST.
+
+EXISTS → AT LEAST ONE ROW EXISTS.
+
+NOT EXISTS → NO ROW EXISTS.
+
+ANY → ONE CONDITION MUST BE TRUE.
+
+ALL → EVERY CONDITION MUST BE TRUE.
