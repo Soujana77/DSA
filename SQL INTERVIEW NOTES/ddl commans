@@ -1,0 +1,255 @@
+# SQL INTERVIEW NOTES – PART 5
+## Concepts 17–20: INSERT, UPDATE, DELETE, ALTER, DROP, TRUNCATE
+
+---
+
+# 17. INSERT COMMAND
+
+### What is INSERT?
+
+INSERT is used to add new records (rows) into a table.
+
+### 1. Insert values into all columns
+
+```sql
+INSERT INTO Students
+VALUES (1, 'Asha', 20, 'CSE');
+```
+
+The values must follow the table's column order.
+
+### 2. Insert values into specific columns
+
+```sql
+INSERT INTO Students (student_id, name, age)
+VALUES (2, 'Ravi', 21);
+```
+
+The department column is omitted, so it will receive its DEFAULT value if defined, otherwise NULL if allowed.
+
+### 3. Insert multiple records
+
+```sql
+INSERT INTO Students
+VALUES
+(3, 'Neha', 19, 'ECE'),
+(4, 'Aman', 22, 'ISE');
+```
+
+### Memory Trick
+
+INSERT = ADD NEW ROWS.
+
+---
+
+# 18. UPDATE AND DELETE COMMANDS
+
+## A. UPDATE
+
+UPDATE is used to modify existing records in a table.
+
+### Example: Change Asha's age to 21.
+
+```sql
+UPDATE Students
+SET age = 21
+WHERE student_id = 1;
+```
+
+### Update multiple columns
+
+```sql
+UPDATE Students
+SET age = 22, department = 'ECE'
+WHERE student_id = 1;
+```
+
+**Important:** Always be careful with WHERE.
+
+Without WHERE:
+
+```sql
+UPDATE Students
+SET age = 21;
+```
+
+Every row in the table will be updated.
+
+## B. DELETE
+
+DELETE is used to remove records from a table.
+
+### Example: Delete the student with ID 2.
+
+```sql
+DELETE FROM Students
+WHERE student_id = 2;
+```
+
+### Delete all records
+
+```sql
+DELETE FROM Students;
+```
+
+This removes all rows but keeps the table structure.
+
+**Important:** Without WHERE, all rows are deleted.
+
+### Memory Trick
+
+UPDATE = CHANGE EXISTING ROWS.
+
+DELETE = REMOVE ROWS.
+
+---
+
+# 19. ALTER COMMAND
+
+### What is ALTER?
+
+ALTER is used to modify the structure of an existing table.
+
+It can add, modify, rename, or drop columns, depending on the database system.
+
+### 1. Add a new column
+
+```sql
+ALTER TABLE Students
+ADD email VARCHAR(100);
+```
+
+### 2. Modify a column's data type (MySQL)
+
+```sql
+ALTER TABLE Students
+MODIFY age BIGINT;
+```
+
+### 3. Rename a column (MySQL)
+
+```sql
+ALTER TABLE Students
+RENAME COLUMN name TO student_name;
+```
+
+### 4. Drop a column
+
+```sql
+ALTER TABLE Students
+DROP COLUMN email;
+```
+
+### 5. Rename a table
+
+```sql
+ALTER TABLE Students
+RENAME TO College_Students;
+```
+
+### Memory Trick
+
+ALTER = CHANGE TABLE STRUCTURE.
+
+---
+
+# 20. DROP AND TRUNCATE COMMANDS
+
+## A. DROP
+
+DROP is used to remove an entire database object, such as a table.
+
+```sql
+DROP TABLE Students;
+```
+
+It removes:
+- Table structure
+- Table data
+
+## B. TRUNCATE
+
+TRUNCATE removes all records from a table but keeps its structure.
+
+```sql
+TRUNCATE TABLE Students;
+```
+
+It removes:
+- All table rows
+
+It keeps:
+- Table structure
+- Column definitions
+
+### DELETE vs TRUNCATE vs DROP
+
+| Feature | DELETE | TRUNCATE | DROP |
+|---|---|---|---|
+| Removes rows | Yes | All rows | Along with table |
+| Keeps table structure | Yes | Yes | No |
+| WHERE supported | Yes | No | No |
+| Removes selected rows | Yes | No | No |
+| Table still exists | Yes | Yes | No |
+
+### Important Interview Notes
+
+- DELETE is a DML command.
+- TRUNCATE and DROP are generally classified as DDL commands.
+- DELETE can remove selected rows using WHERE.
+- TRUNCATE removes all rows.
+- DROP removes the table itself.
+
+Transaction rollback behavior and identity-counter behavior vary by database system. In MySQL, TRUNCATE is generally treated as DDL and causes an implicit commit.
+
+### Memory Trick
+
+DELETE = REMOVE ROWS.
+
+TRUNCATE = EMPTY TABLE.
+
+DROP = REMOVE TABLE COMPLETELY.
+
+---
+
+# QUICK REVISION
+
+| Command | Purpose |
+|---|---|
+| INSERT | Add records |
+| UPDATE | Modify records |
+| DELETE | Remove records |
+| ALTER | Change table structure |
+| TRUNCATE | Remove all records |
+| DROP | Remove table completely |
+
+---
+
+# IMPORTANT INTERVIEW QUESTIONS
+
+1. What is the difference between INSERT and UPDATE?
+2. What happens if UPDATE is executed without WHERE?
+3. What happens if DELETE is executed without WHERE?
+4. What is the difference between DELETE and TRUNCATE?
+5. What is the difference between TRUNCATE and DROP?
+6. Can we use WHERE with TRUNCATE?
+7. Does DROP remove the table structure?
+8. Which command is used to add a new column?
+9. Which command is used to rename a table?
+10. Which command removes all records but preserves the table structure?
+
+---
+
+# FINAL MEMORY TRICK
+
+INSERT → ADD.
+
+UPDATE → MODIFY.
+
+DELETE → REMOVE ROWS.
+
+ALTER → CHANGE STRUCTURE.
+
+TRUNCATE → EMPTY TABLE.
+
+DROP → REMOVE TABLE.
