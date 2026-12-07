@@ -1,0 +1,452 @@
+# SQL INTERVIEW NOTES – PART 7
+## Concepts 25–30: INDEXES, VIEWS, PROCEDURES, FUNCTIONS, TRIGGERS AND CURSORS
+
+---
+
+# 25. INDEXES
+
+### What is an Index?
+
+An index is a database object that helps retrieve records faster from a table.
+
+It works similarly to an index in a textbook.
+
+Instead of searching every page, you use the index to find the required topic quickly.
+
+### Example
+
+```sql
+CREATE INDEX idx_employee_name
+ON Employees(name);
+```
+
+This creates an index on the `name` column.
+
+To remove an index in MySQL:
+
+```sql
+DROP INDEX idx_employee_name
+ON Employees;
+```
+
+### Types of Indexes
+
+**1. Single-column Index**
+
+An index created on one column.
+
+```sql
+CREATE INDEX idx_salary
+ON Employees(salary);
+```
+
+**2. Composite Index**
+
+An index created on multiple columns.
+
+```sql
+CREATE INDEX idx_dept_salary
+ON Employees(dept_id, salary);
+```
+
+**3. Unique Index**
+
+Prevents duplicate indexed values.
+
+```sql
+CREATE UNIQUE INDEX idx_email
+ON Employees(email);
+```
+
+### Advantages
+- Faster data retrieval.
+- Improves search performance.
+- Can improve sorting and joining operations.
+
+### Disadvantages
+- Requires additional storage.
+- Can slow down INSERT, UPDATE and DELETE because indexes may need updating.
+- Too many indexes can affect performance.
+
+### Memory Trick
+
+INDEX = FAST SEARCH.
+
+Remember: Faster reading, but extra work when modifying data.
+
+---
+
+# 26. VIEWS
+
+### What is a View?
+
+A View is a virtual table created using the result of an SQL query.
+
+It generally stores the query definition rather than a separate copy of the underlying data.
+
+### Example
+
+Create a view showing only CSE employees.
+
+```sql
+CREATE VIEW CSE_Employees AS
+SELECT emp_id, name, salary
+FROM Employees
+WHERE department = 'CSE';
+```
+
+Retrieve data from the view:
+
+```sql
+SELECT * FROM CSE_Employees;
+```
+
+Delete a view:
+
+```sql
+DROP VIEW CSE_Employees;
+```
+
+### Advantages
+- Simplifies complex queries.
+- Restricts access to selected columns or rows.
+- Helps organize reusable queries.
+- Provides a convenient interface to underlying tables.
+
+### Types of Views
+
+**1. Simple View**
+- Based on one table.
+- Usually does not contain grouping or aggregate calculations.
+
+**2. Complex View**
+- May involve multiple tables, joins, or aggregate functions.
+
+### Important Point
+
+Some views are updatable, while others are not. It depends on the query and database system.
+
+### Memory Trick
+
+VIEW = SAVED QUERY AS A VIRTUAL TABLE.
+
+---
+
+# 27. STORED PROCEDURES
+
+### What is a Stored Procedure?
+
+A Stored Procedure is a collection of SQL statements stored in the database and executed when called.
+
+It is useful for performing repetitive database operations.
+
+### Example – MySQL
+
+```sql
+DELIMITER //
+
+CREATE PROCEDURE GetEmployees()
+BEGIN
+    SELECT * FROM Employees;
+END //
+
+DELIMITER ;
+```
+
+To execute the procedure:
+
+```sql
+CALL GetEmployees();
+```
+
+To delete it:
+
+```sql
+DROP PROCEDURE GetEmployees;
+```
+
+### Stored Procedure with Parameter
+
+```sql
+DELIMITER //
+
+CREATE PROCEDURE GetEmployeeById(IN empId INT)
+BEGIN
+    SELECT *
+    FROM Employees
+    WHERE emp_id = empId;
+END //
+
+DELIMITER ;
+```
+
+Call it:
+
+```sql
+CALL GetEmployeeById(1);
+```
+
+### Types of Parameters
+
+- IN – Receives input.
+- OUT – Returns output through a parameter.
+- INOUT – Receives input and can return a modified value.
+
+### Advantages
+- Reuses SQL logic.
+- Reduces repeated code.
+- Can improve security through controlled access.
+- Can reduce application-to-database communication for multi-statement operations.
+
+### Memory Trick
+
+PROCEDURE = STORED SQL LOGIC THAT YOU CALL.
+
+---
+
+# 28. SQL FUNCTIONS
+
+### What is a Function?
+
+A function is a reusable SQL program that performs an operation and returns a value.
+
+### Types of SQL Functions
+
+**1. Built-in Functions**
+
+Already provided by the database.
+
+Examples:
+
+```sql
+SELECT UPPER('hello');
+```
+
+Output: HELLO
+
+```sql
+SELECT LOWER('SQL');
+```
+
+Output: sql
+
+```sql
+SELECT LENGTH('DATABASE');
+```
+
+Output: 8
+
+Other examples:
+- COUNT()
+- SUM()
+- AVG()
+- MIN()
+- MAX()
+- NOW()
+
+**2. User-Defined Functions (UDFs)**
+
+Functions created by users to perform custom operations.
+
+### Example – MySQL
+
+```sql
+DELIMITER //
+
+CREATE FUNCTION AddNumbers(a INT, b INT)
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    RETURN a + b;
+END //
+
+DELIMITER ;
+```
+
+Call the function:
+
+```sql
+SELECT AddNumbers(10, 20);
+```
+
+Output: 30
+
+### Stored Procedure vs Function
+
+| Stored Procedure | Function |
+|---|---|
+| Executed using CALL in MySQL | Used in expressions such as SELECT |
+| Can return result sets and use OUT parameters | Must return a value |
+| Can perform multiple operations | Commonly used to calculate and return a value |
+| Can be used for database operations | Often used for reusable calculations |
+
+### Memory Trick
+
+FUNCTION = TAKES INPUT → PERFORMS TASK → RETURNS VALUE.
+
+---
+
+# 29. TRIGGERS
+
+### What is a Trigger?
+
+A Trigger is a database program that automatically executes when a specified event occurs on a table or other database object.
+
+### Common Trigger Events
+
+- INSERT
+- UPDATE
+- DELETE
+
+### Types of Triggers
+
+**1. BEFORE Trigger**
+
+Executes before the specified operation.
+
+**2. AFTER Trigger**
+
+Executes after the specified operation.
+
+### Example – MySQL
+
+Suppose we want to store every newly inserted employee in an audit table.
+
+```sql
+CREATE TABLE Employee_Audit (
+    emp_id INT,
+    action_type VARCHAR(20),
+    action_time DATETIME
+);
+```
+
+Create the trigger:
+
+```sql
+DELIMITER //
+
+CREATE TRIGGER AfterEmployeeInsert
+AFTER INSERT ON Employees
+FOR EACH ROW
+BEGIN
+    INSERT INTO Employee_Audit
+    VALUES (NEW.emp_id, 'INSERT', NOW());
+END //
+
+DELIMITER ;
+```
+
+Whenever a new employee is inserted, a corresponding audit record is automatically added.
+
+### Important Keywords
+
+- NEW – Refers to the new row values in INSERT and UPDATE triggers.
+- OLD – Refers to the existing row values in UPDATE and DELETE triggers.
+
+### Advantages
+- Automates database actions.
+- Maintains audit records.
+- Helps enforce certain business rules.
+
+### Disadvantages
+- Can make database behavior harder to understand.
+- May affect performance.
+- Debugging can be difficult.
+
+### Memory Trick
+
+TRIGGER = AUTOMATIC ACTION WHEN AN EVENT HAPPENS.
+
+---
+
+# 30. CURSORS
+
+### What is a Cursor?
+
+A Cursor is a database mechanism used to process query-result rows one at a time.
+
+Normally, SQL works with sets of rows. A cursor allows row-by-row processing when needed.
+
+### Basic Cursor Steps
+
+1. DECLARE – Define the cursor.
+2. OPEN – Execute the cursor query.
+3. FETCH – Retrieve one row at a time.
+4. CLOSE – Close the cursor.
+
+### Example – MySQL Stored Program
+
+```sql
+DECLARE emp_cursor CURSOR FOR
+SELECT emp_id FROM Employees;
+
+OPEN emp_cursor;
+
+FETCH emp_cursor INTO empId;
+
+CLOSE emp_cursor;
+```
+
+This is a simplified example of cursor operations. In a complete MySQL stored program, you also need a variable declaration, a NOT FOUND handler, and a loop to fetch multiple rows.
+
+### Advantages
+- Processes rows individually.
+- Useful for row-by-row operations.
+- Can handle operations that are difficult to express as a single set-based query.
+
+### Disadvantages
+- Usually slower than set-based SQL operations.
+- Can consume additional resources.
+- More complicated to maintain.
+
+### Memory Trick
+
+CURSOR = DECLARE → OPEN → FETCH → CLOSE.
+
+---
+
+# QUICK REVISION TABLE
+
+| Concept | Purpose | Memory Trick |
+|---|---|---|
+| Index | Faster data retrieval | Fast search |
+| View | Virtual table based on a query | Saved query |
+| Stored Procedure | Reusable SQL statements | Call stored logic |
+| Function | Returns a value | Input → Output |
+| Trigger | Automatic execution on an event | Event → Action |
+| Cursor | Processes rows individually | One row at a time |
+
+---
+
+# IMPORTANT INTERVIEW QUESTIONS
+
+1. What is an index in SQL?
+2. What are the advantages and disadvantages of indexes?
+3. What is a composite index?
+4. What is a view?
+5. Difference between a table and a view?
+6. What is a stored procedure?
+7. What are IN, OUT and INOUT parameters?
+8. Difference between stored procedure and function?
+9. What is a trigger?
+10. Difference between BEFORE and AFTER triggers?
+11. What are OLD and NEW in triggers?
+12. What is a cursor?
+13. What are the four basic steps of cursor processing?
+14. Why are cursors generally slower than set-based operations?
+
+---
+
+# FINAL MEMORY TRICK
+
+INDEX → SPEED UP SEARCH.
+
+VIEW → VIRTUAL TABLE.
+
+PROCEDURE → CALL STORED SQL.
+
+FUNCTION → RETURNS A VALUE.
+
+TRIGGER → AUTOMATIC EVENT ACTION.
+
+CURSOR → ROW-BY-ROW PROCESSING.
