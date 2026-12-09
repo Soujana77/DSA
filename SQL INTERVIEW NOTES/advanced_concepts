@@ -1,0 +1,408 @@
+# SQL INTERVIEW NOTES – PART 9
+## Advanced Concepts: CTEs, Window Functions and Ranking
+
+---
+
+# 37. CTE (COMMON TABLE EXPRESSION)
+
+### What is a CTE?
+
+A CTE is a temporary named result set that can be used within a single SQL statement.
+
+It is created using the `WITH` keyword.
+
+CTEs make complex queries easier to read and organize.
+
+### Syntax
+
+```sql
+WITH cte_name AS (
+    SELECT column_name
+    FROM table_name
+)
+SELECT *
+FROM cte_name;
+```
+
+### Example: Find employees earning more than 40,000.
+
+```sql
+WITH HighSalary AS (
+    SELECT *
+    FROM Employees
+    WHERE salary > 40000
+)
+SELECT *
+FROM HighSalary;
+```
+
+### How it works
+
+1. The WITH clause creates a CTE named `HighSalary`.
+2. The inner query selects employees earning more than 40,000.
+3. The outer query retrieves records from the CTE.
+
+### CTE vs Subquery
+
+| CTE | Subquery |
+|---|---|
+| Defined using WITH | Written inside another query |
+| Can improve readability | Can become difficult to read when nested |
+| Can be referenced multiple times within the same statement | Usually written where needed |
+| Can support recursion | Ordinary subqueries do not provide recursive iteration |
+
+### Memory Trick
+
+CTE = TEMPORARY NAMED QUERY RESULT.
+
+---
+
+# 38. RECURSIVE CTE
+
+### What is a Recursive CTE?
+
+A Recursive CTE is a CTE that refers to itself to repeatedly generate or retrieve rows.
+
+It is useful for hierarchical data and repeated calculations.
+
+### Common Uses
+
+- Employee-manager hierarchies.
+- Organizational structures.
+- Category and subcategory relationships.
+- Generating number sequences.
+
+### Example: Generate numbers from 1 to 5.
+
+```sql
+WITH RECURSIVE Numbers AS (
+
+    SELECT 1 AS num
+
+    UNION ALL
+
+    SELECT num + 1
+    FROM Numbers
+    WHERE num < 5
+
+)
+SELECT * FROM Numbers;
+```
+
+### Output
+
+| num |
+|---:|
+| 1 |
+| 2 |
+| 3 |
+| 4 |
+| 5 |
+
+### How it works
+
+**1. Anchor query**
+
+```sql
+SELECT 1 AS num
+```
+
+Starts with 1.
+
+**2. Recursive query**
+
+```sql
+SELECT num + 1
+FROM Numbers
+WHERE num < 5
+```
+
+Generates the next number.
+
+**3. Stopping condition**
+
+```sql
+WHERE num < 5
+```
+
+Stops generating numbers after reaching 5.
+
+### Memory Trick
+
+RECURSIVE CTE = START → REPEAT → STOP.
+
+---
+
+# 39. WINDOW FUNCTIONS
+
+### What is a Window Function?
+
+A Window Function performs calculations across a group of related rows while keeping individual rows in the result.
+
+Unlike GROUP BY, it does not combine multiple rows into one result row.
+
+### Example Table: Employees
+
+| emp_id | name | department | salary |
+|---|---|---|---:|
+| 1 | Asha | CSE | 50000 |
+| 2 | Ravi | CSE | 40000 |
+| 3 | Neha | ECE | 60000 |
+| 4 | Aman | ECE | 45000 |
+
+### Example: Display each employee's salary and their department's average salary.
+
+```sql
+SELECT
+    name,
+    department,
+    salary,
+    AVG(salary) OVER (
+        PARTITION BY department
+    ) AS department_avg
+FROM Employees;
+```
+
+### Output
+
+| name | department | salary | department_avg |
+|---|---|---:|---:|
+| Asha | CSE | 50000 | 45000 |
+| Ravi | CSE | 40000 | 45000 |
+| Neha | ECE | 60000 | 52500 |
+| Aman | ECE | 45000 | 52500 |
+
+Notice that every employee remains in the output.
+
+### Important Components
+
+**OVER()**
+
+Defines the window over which the function operates.
+
+**PARTITION BY**
+
+Divides rows into groups for calculation.
+
+**ORDER BY**
+
+Defines the order of rows within the window.
+
+### Memory Trick
+
+WINDOW FUNCTION = CALCULATE WITHOUT COLLAPSING ROWS.
+
+---
+
+# 40. ROW_NUMBER(), RANK() AND DENSE_RANK()
+
+These are ranking window functions.
+
+They assign rankings to rows based on a specified order.
+
+Consider this salary table:
+
+| Employee | Salary |
+|---|---:|
+| Asha | 60000 |
+| Ravi | 50000 |
+| Neha | 50000 |
+| Aman | 40000 |
+
+### 1. ROW_NUMBER()
+
+Assigns a unique sequential number to every row.
+
+```sql
+SELECT
+    name,
+    salary,
+    ROW_NUMBER() OVER (
+        ORDER BY salary DESC
+    ) AS row_num
+FROM Employees;
+```
+
+Possible output:
+
+| Employee | Salary | ROW_NUMBER |
+|---|---:|---:|
+| Asha | 60000 | 1 |
+| Ravi | 50000 | 2 |
+| Neha | 50000 | 3 |
+| Aman | 40000 | 4 |
+
+Tied rows still receive different numbers. Their order can be nondeterministic unless an additional tie-breaker is included.
+
+### 2. RANK()
+
+Assigns the same rank to tied values and leaves gaps after ties.
+
+```sql
+SELECT
+    name,
+    salary,
+    RANK() OVER (
+        ORDER BY salary DESC
+    ) AS salary_rank
+FROM Employees;
+```
+
+Output:
+
+| Employee | Salary | RANK |
+|---|---:|---:|
+| Asha | 60000 | 1 |
+| Ravi | 50000 | 2 |
+| Neha | 50000 | 2 |
+| Aman | 40000 | 4 |
+
+Notice rank 3 is skipped.
+
+### 3. DENSE_RANK()
+
+Assigns the same rank to tied values but does not leave gaps.
+
+```sql
+SELECT
+    name,
+    salary,
+    DENSE_RANK() OVER (
+        ORDER BY salary DESC
+    ) AS salary_rank
+FROM Employees;
+```
+
+Output:
+
+| Employee | Salary | DENSE_RANK |
+|---|---:|---:|
+| Asha | 60000 | 1 |
+| Ravi | 50000 | 2 |
+| Neha | 50000 | 2 |
+| Aman | 40000 | 3 |
+
+### Difference Between the Three
+
+| Function | Handles ties | Skips ranks? |
+|---|---|---|
+| ROW_NUMBER | Gives different numbers | No |
+| RANK | Same rank for ties | Yes |
+| DENSE_RANK | Same rank for ties | No |
+
+### Memory Trick
+
+ROW_NUMBER = EVERY ROW GETS A NEW NUMBER.
+
+RANK = TIES SHARE RANK, GAPS APPEAR.
+
+DENSE_RANK = TIES SHARE RANK, NO GAPS.
+
+---
+
+# 41. PARTITION BY VS GROUP BY
+
+These two concepts are important and frequently confused.
+
+### GROUP BY
+
+Groups rows and returns one result row per group when used with aggregate functions.
+
+```sql
+SELECT department, AVG(salary)
+FROM Employees
+GROUP BY department;
+```
+
+Output:
+
+| department | AVG(salary) |
+|---|---:|
+| CSE | 45000 |
+| ECE | 52500 |
+
+### PARTITION BY
+
+Divides rows into groups for window calculations but preserves individual rows.
+
+```sql
+SELECT
+    name,
+    department,
+    salary,
+    AVG(salary) OVER (
+        PARTITION BY department
+    ) AS avg_salary
+FROM Employees;
+```
+
+All employees remain in the output.
+
+### Difference
+
+| GROUP BY | PARTITION BY |
+|---|---|
+| Combines rows into groups | Divides rows into calculation windows |
+| Usually reduces output rows | Preserves individual rows |
+| Used with aggregate calculations | Used inside OVER() |
+| Produces one result per group | Produces a calculation for each row |
+
+### Memory Trick
+
+GROUP BY = COMBINE ROWS.
+
+PARTITION BY = KEEP ROWS, CALCULATE BY GROUP.
+
+---
+
+# QUICK REVISION TABLE
+
+| Concept | Purpose | Memory Trick |
+|---|---|---|
+| CTE | Temporary named query result | WITH |
+| Recursive CTE | Repeated self-reference | Start, repeat, stop |
+| Window Function | Calculate across related rows | Keep rows |
+| ROW_NUMBER | Unique sequence | Every row different |
+| RANK | Ranking with gaps | Skip ranks |
+| DENSE_RANK | Ranking without gaps | No gaps |
+| PARTITION BY | Divide calculation groups | Keep rows |
+| GROUP BY | Combine rows into groups | Reduce rows |
+
+---
+
+# IMPORTANT INTERVIEW QUESTIONS
+
+1. What is a CTE?
+2. What is the purpose of the WITH keyword?
+3. Difference between CTE and subquery?
+4. What is a recursive CTE?
+5. What is an anchor query?
+6. What is a window function?
+7. Difference between GROUP BY and PARTITION BY?
+8. What is the purpose of OVER()?
+9. Difference between ROW_NUMBER(), RANK() and DENSE_RANK()?
+10. Which function assigns unique sequential numbers?
+11. Which function skips ranks after ties?
+12. Which function does not skip ranks after ties?
+13. How do you find the second-highest salary using DENSE_RANK()?
+14. How do you find the top 3 employees in each department?
+
+---
+
+# FINAL MEMORY TRICK
+
+CTE → NAMED QUERY.
+
+RECURSIVE CTE → START, REPEAT, STOP.
+
+WINDOW FUNCTION → CALCULATE, KEEP ROWS.
+
+ROW_NUMBER → UNIQUE NUMBERS.
+
+RANK → TIES + GAPS.
+
+DENSE_RANK → TIES + NO GAPS.
+
+GROUP BY → COMBINE ROWS.
+
+PARTITION BY → KEEP ROWS, CALCULATE IN GROUPS.
