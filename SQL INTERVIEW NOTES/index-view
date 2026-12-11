@@ -1,0 +1,334 @@
+# SQL INTERVIEW NOTES – PART 10
+## Concepts 42–47: TRANSACTIONS, COMMIT, ROLLBACK, SAVEPOINT, ISOLATION AND DEADLOCKS
+
+---
+
+# 42. SQL TRANSACTIONS
+
+### What is a Transaction?
+
+A transaction is a group of SQL operations treated as one logical unit of work.
+
+A transaction should either complete successfully or be rolled back when an error occurs.
+
+### Example: Bank Transfer
+
+Suppose Account A has ₹10,000 and Account B has ₹5,000.
+
+We want to transfer ₹2,000 from A to B.
+
+Two operations are required:
+
+1. Deduct ₹2,000 from Account A.
+2. Add ₹2,000 to Account B.
+
+```sql
+START TRANSACTION;
+
+UPDATE Accounts
+SET balance = balance - 2000
+WHERE account_id = 1;
+
+UPDATE Accounts
+SET balance = balance + 2000
+WHERE account_id = 2;
+
+COMMIT;
+```
+
+After a successful transfer:
+
+- Account A = ₹8,000
+- Account B = ₹7,000
+
+If an operation fails before the transaction commits, we can use ROLLBACK to undo the transaction.
+
+### Memory Trick
+
+TRANSACTION = GROUP OF OPERATIONS TREATED AS ONE UNIT.
+
+---
+
+# 43. COMMIT
+
+### What is COMMIT?
+
+COMMIT permanently saves the changes made during a transaction.
+
+### Example
+
+```sql
+START TRANSACTION;
+
+UPDATE Employees
+SET salary = 50000
+WHERE emp_id = 1;
+
+COMMIT;
+```
+
+The salary update is committed.
+
+### Important Points
+
+- Saves transaction changes.
+- Ends the current transaction.
+- Makes changes visible to other transactions according to the database's isolation rules.
+
+### Memory Trick
+
+COMMIT = SAVE CHANGES.
+
+---
+
+# 44. ROLLBACK
+
+### What is ROLLBACK?
+
+ROLLBACK is used to undo uncommitted changes made during the current transaction.
+
+### Example
+
+```sql
+START TRANSACTION;
+
+UPDATE Employees
+SET salary = 50000
+WHERE emp_id = 1;
+
+ROLLBACK;
+```
+
+The update is undone, and the previous salary is restored.
+
+### COMMIT vs ROLLBACK
+
+| COMMIT | ROLLBACK |
+|---|---|
+| Saves changes | Undoes uncommitted changes |
+| Ends transaction | Ends transaction when rolling back the whole transaction |
+| Changes are retained | Changes are discarded |
+
+### Memory Trick
+
+COMMIT = SAVE.
+
+ROLLBACK = UNDO.
+
+---
+
+# 45. SAVEPOINT
+
+### What is SAVEPOINT?
+
+A SAVEPOINT creates a named point inside a transaction.
+
+It allows us to roll back part of a transaction without undoing all previous operations.
+
+### Example
+
+```sql
+START TRANSACTION;
+
+UPDATE Employees
+SET salary = 50000
+WHERE emp_id = 1;
+
+SAVEPOINT S1;
+
+UPDATE Employees
+SET salary = 60000
+WHERE emp_id = 2;
+
+ROLLBACK TO S1;
+
+COMMIT;
+```
+
+### How it works
+
+1. Start the transaction.
+2. Update employee 1.
+3. Create savepoint S1.
+4. Update employee 2.
+5. Roll back to S1.
+6. Employee 2's update is undone.
+7. Employee 1's update remains.
+8. COMMIT saves the remaining change.
+
+### Memory Trick
+
+SAVEPOINT = CHECKPOINT INSIDE A TRANSACTION.
+
+---
+
+# 46. TRANSACTION ISOLATION LEVELS
+
+### What is Transaction Isolation?
+
+Isolation controls how transactions interact when multiple transactions execute simultaneously.
+
+It helps prevent incorrect results caused by concurrent database operations.
+
+### Four Common Isolation Levels
+
+## 1. READ UNCOMMITTED
+
+- Lowest standard isolation level.
+- A transaction may read changes that another transaction has not committed.
+- Dirty reads are possible.
+
+**Memory Trick:** CAN READ UNCOMMITTED DATA.
+
+## 2. READ COMMITTED
+
+- A transaction reads only committed data.
+- Dirty reads are prevented.
+- Non-repeatable reads may occur.
+
+**Memory Trick:** READ ONLY COMMITTED DATA.
+
+## 3. REPEATABLE READ
+
+- Repeated reads of the same row within a transaction return consistent committed values under the isolation rules.
+- Prevents dirty reads and non-repeatable reads.
+- Phantom behavior depends on the database implementation and isolation mechanism.
+
+**Memory Trick:** SAME ROW READS REMAIN CONSISTENT.
+
+## 4. SERIALIZABLE
+
+- Highest standard isolation level.
+- Transactions behave as if they were executed serially.
+- Provides the strongest isolation, but can reduce concurrency and increase blocking.
+
+**Memory Trick:** ONE SERIAL ORDER OF EXECUTION.
+
+### Comparison Table
+
+| Isolation Level | Dirty Read | Non-repeatable Read | Phantom Read |
+|---|---|---|---|
+| Read Uncommitted | Possible | Possible | Possible |
+| Read Committed | Prevented | Possible | Possible |
+| Repeatable Read | Prevented | Prevented | Possible under standard SQL rules |
+| Serializable | Prevented | Prevented | Prevented |
+
+Note: Actual behavior can vary by database engine and implementation. For example, MySQL InnoDB uses additional locking and MVCC mechanisms.
+
+### Three Important Problems
+
+**1. Dirty Read**
+
+Reading data that another transaction has changed but not yet committed.
+
+**2. Non-repeatable Read**
+
+Reading the same row twice in one transaction and getting different committed values because another transaction updated it.
+
+**3. Phantom Read**
+
+Running the same range query twice and getting additional or fewer rows because another transaction inserted or deleted matching rows.
+
+### Memory Trick
+
+DIRTY = UNCOMMITTED DATA.
+
+NON-REPEATABLE = SAME ROW, DIFFERENT VALUE.
+
+PHANTOM = NEW OR MISSING ROWS IN A QUERY RESULT.
+
+---
+
+# 47. DEADLOCK
+
+### What is a Deadlock?
+
+A deadlock occurs when two or more transactions wait for each other to release resources, creating a cycle where none can proceed.
+
+### Example
+
+Transaction T1:
+- Locks Account A.
+- Tries to lock Account B.
+
+Transaction T2:
+- Locks Account B.
+- Tries to lock Account A.
+
+Now:
+- T1 waits for T2.
+- T2 waits for T1.
+
+Neither can continue.
+
+This situation is called a deadlock.
+
+### How to Prevent or Reduce Deadlocks
+
+1. Access tables and rows in a consistent order.
+2. Keep transactions short.
+3. Avoid unnecessary locks.
+4. Use appropriate indexes.
+5. Retry transactions when the database detects and aborts a deadlock victim.
+
+### Memory Trick
+
+DEADLOCK = TRANSACTIONS WAITING FOR EACH OTHER FOREVER.
+
+---
+
+# QUICK REVISION TABLE
+
+| Concept | Purpose | Memory Trick |
+|---|---|---|
+| Transaction | Group of operations | One logical unit |
+| COMMIT | Save changes | Save |
+| ROLLBACK | Undo changes | Undo |
+| SAVEPOINT | Partial rollback point | Checkpoint |
+| READ UNCOMMITTED | Can read uncommitted data | Dirty reads possible |
+| READ COMMITTED | Reads committed data | No dirty reads |
+| REPEATABLE READ | Consistent repeated row reads | Same row |
+| SERIALIZABLE | Strongest standard isolation | Serial execution |
+| DEADLOCK | Transactions block each other cyclically | Waiting forever |
+
+---
+
+# IMPORTANT INTERVIEW QUESTIONS
+
+1. What is a SQL transaction?
+2. What are ACID properties?
+3. What is COMMIT?
+4. What is ROLLBACK?
+5. Difference between COMMIT and ROLLBACK?
+6. What is a SAVEPOINT?
+7. Can we roll back to a savepoint?
+8. What is transaction isolation?
+9. What are the four standard isolation levels?
+10. What is a dirty read?
+11. What is a non-repeatable read?
+12. What is a phantom read?
+13. What is a deadlock?
+14. How can deadlocks be reduced?
+15. Which isolation level provides the strongest standard isolation?
+
+---
+
+# FINAL MEMORY TRICK
+
+TRANSACTION = ONE UNIT OF WORK.
+
+COMMIT = SAVE.
+
+ROLLBACK = UNDO.
+
+SAVEPOINT = CHECKPOINT.
+
+READ UNCOMMITTED = DIRTY READ POSSIBLE.
+
+READ COMMITTED = NO DIRTY READ.
+
+REPEATABLE READ = NO NON-REPEATABLE READ.
+
+SERIALIZABLE = STRONGEST STANDARD ISOLATION.
+
+DEADLOCK = TRANSACTIONS WAIT FOR EACH OTHER.
