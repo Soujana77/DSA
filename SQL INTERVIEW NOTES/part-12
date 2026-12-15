@@ -1,0 +1,244 @@
+# SQL INTERVIEW NOTES – PART 12
+## Practical SQL Coding Questions – Set 2
+
+### Common Employees Table
+
+| emp_id | name | department | salary |
+|---|---|---|---:|
+| 1 | Asha | CSE | 50000 |
+| 2 | Ravi | ECE | 40000 |
+| 3 | Neha | CSE | 60000 |
+| 4 | Aman | ECE | 40000 |
+| 5 | Priya | ISE | 30000 |
+| 6 | Kiran | CSE | 50000 |
+
+---
+
+# 52. FIND THE NTH-HIGHEST DISTINCT SALARY
+
+### Question
+Write a query to find the 3rd-highest distinct salary.
+
+### Approach
+1. Sort salaries in descending order.
+2. Assign ranks using DENSE_RANK().
+3. Select the salary whose rank equals 3.
+
+### SQL Query
+
+```sql
+SELECT DISTINCT salary
+FROM (
+    SELECT salary,
+           DENSE_RANK() OVER (
+               ORDER BY salary DESC
+           ) AS r
+    FROM Employees
+) AS ranked
+WHERE r = 3;
+```
+
+### Explanation
+
+Suppose salaries are:
+
+60000, 50000, 50000, 40000, 30000.
+
+DENSE_RANK assigns:
+
+| Salary | Rank |
+|---:|---:|
+| 60000 | 1 |
+| 50000 | 2 |
+| 50000 | 2 |
+| 40000 | 3 |
+| 30000 | 4 |
+
+Output: 40000.
+
+### Memory Trick
+
+NTH HIGHEST = DENSE_RANK() + ORDER BY DESC + RANK = N.
+
+---
+
+# 53. FIND EMPLOYEES EARNING MORE THAN THEIR DEPARTMENT AVERAGE
+
+### Question
+Find employees whose salary is greater than the average salary of their own department.
+
+### Approach
+1. Divide employees into department groups.
+2. Calculate the average salary for each department.
+3. Compare every employee's salary with their department average.
+
+### SQL Query Using Window Function
+
+```sql
+SELECT *
+FROM (
+    SELECT emp_id,
+           name,
+           department,
+           salary,
+           AVG(salary) OVER (
+               PARTITION BY department
+           ) AS dept_avg
+    FROM Employees
+) AS result
+WHERE salary > dept_avg;
+```
+
+### Explanation
+
+- PARTITION BY department calculates a separate average for every department.
+- AVG() calculates the department average.
+- The outer WHERE selects employees earning more than that average.
+
+### Alternative Using Correlated Subquery
+
+```sql
+SELECT E.*
+FROM Employees E
+WHERE salary > (
+    SELECT AVG(E2.salary)
+    FROM Employees E2
+    WHERE E2.department = E.department
+);
+```
+
+### Memory Trick
+
+ABOVE DEPARTMENT AVERAGE = AVG() + PARTITION BY DEPARTMENT + WHERE SALARY > AVG.
+
+---
+
+# 54. FIND EMPLOYEES WHO HAVE THE SAME SALARY
+
+### Question
+Find employees who share their salary with at least one other employee.
+
+### Approach
+1. Group records by salary.
+2. Find salaries appearing more than once.
+3. Retrieve all employees having those salaries.
+
+### SQL Query
+
+```sql
+SELECT *
+FROM Employees
+WHERE salary IN (
+    SELECT salary
+    FROM Employees
+    GROUP BY salary
+    HAVING COUNT(*) > 1
+);
+```
+
+### Explanation
+
+The inner query finds duplicate salaries.
+
+The outer query retrieves all employees whose salaries appear in that result.
+
+### Output
+
+| emp_id | name | department | salary |
+|---|---|---|---:|
+| 2 | Ravi | ECE | 40000 |
+| 4 | Aman | ECE | 40000 |
+| 1 | Asha | CSE | 50000 |
+| 6 | Kiran | CSE | 50000 |
+
+### Memory Trick
+
+SAME SALARY = GROUP BY SALARY + HAVING COUNT(*) > 1.
+
+---
+
+# 55. FIND THE TOP 3 HIGHEST-PAID EMPLOYEES IN EACH DEPARTMENT
+
+### Question
+Find the top 3 salary ranks in every department.
+
+### Approach
+1. Divide employees by department.
+2. Sort salaries in descending order within each department.
+3. Assign ranks using DENSE_RANK().
+4. Select rows with rank less than or equal to 3.
+
+### SQL Query
+
+```sql
+SELECT *
+FROM (
+    SELECT emp_id,
+           name,
+           department,
+           salary,
+           DENSE_RANK() OVER (
+               PARTITION BY department
+               ORDER BY salary DESC
+           ) AS r
+    FROM Employees
+) AS ranked
+WHERE r <= 3;
+```
+
+### Explanation
+
+- PARTITION BY department → Separate ranking for each department.
+- ORDER BY salary DESC → Highest salary first.
+- DENSE_RANK() → Same salary receives the same rank.
+- WHERE r <= 3 → Returns employees in the top three distinct salary ranks.
+
+### Important Interview Point
+
+There is a difference between these functions:
+
+- ROW_NUMBER() → Returns at most 3 employees per department.
+- RANK() → Includes ties, but can skip ranks.
+- DENSE_RANK() → Includes ties and does not skip ranks.
+
+If the interviewer asks for exactly the top 3 employees per department, use ROW_NUMBER() with a deterministic tie-breaker.
+
+### Memory Trick
+
+TOP 3 PER DEPARTMENT = PARTITION BY + ORDER BY DESC + RANK <= 3.
+
+---
+
+# QUICK REVISION TABLE
+
+| Question | SQL Pattern |
+|---|---|
+| Nth-highest salary | DENSE_RANK() |
+| Above department average | AVG() OVER + PARTITION BY |
+| Employees with same salary | GROUP BY + HAVING + IN |
+| Top 3 per department | DENSE_RANK() + PARTITION BY |
+
+---
+
+# PRACTICE QUESTIONS
+
+Try these without looking at the solutions:
+
+1. Find the 4th-highest distinct salary.
+2. Find employees earning less than their department average.
+3. Find departments where the maximum salary is greater than 50,000.
+4. Find the second-highest salary in each department.
+5. Find employees who have the minimum salary in the company.
+6. Find the top 2 employees in each department using ROW_NUMBER().
+
+---
+
+# FINAL MEMORY TRICKS
+
+NTH HIGHEST → DENSE_RANK().
+
+ABOVE DEPARTMENT AVERAGE → AVG() OVER + PARTITION BY.
+
+SAME SALARY → GROUP BY + HAVING COUNT(*) > 1.
+
+TOP N PER DEPARTMENT → PARTITION BY + RANK <= N.
