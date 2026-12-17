@@ -1,0 +1,231 @@
+# SQL INTERVIEW NOTES – PART 13
+## Practical Advanced SQL Queries (Concepts 56–59)
+
+### 56. Running Total Using Window Functions
+
+**Question:** How do you calculate a running total of employee salaries?
+
+A running total is the cumulative sum of values as we move through rows in a particular order.
+
+**Example table:**
+
+| emp_id | name | salary |
+|---|---|---:|
+| 1 | Asha | 20000 |
+| 2 | Ravi | 30000 |
+| 3 | Neha | 25000 |
+| 4 | Aman | 15000 |
+
+**SQL Query:**
+
+```sql
+SELECT
+    emp_id,
+    name,
+    salary,
+    SUM(salary) OVER (
+        ORDER BY emp_id
+        ROWS BETWEEN UNBOUNDED PRECEDING
+        AND CURRENT ROW
+    ) AS running_total
+FROM Employees;
+```
+
+**Output:**
+
+| name | salary | running_total |
+|---|---:|---:|
+| Asha | 20000 | 20000 |
+| Ravi | 30000 | 50000 |
+| Neha | 25000 | 75000 |
+| Aman | 15000 | 90000 |
+
+**Explanation:**
+- `SUM(salary)` calculates the sum.
+- `OVER()` makes it a window calculation.
+- `ORDER BY emp_id` determines the order.
+- `UNBOUNDED PRECEDING` starts from the first row.
+- `CURRENT ROW` includes the current row.
+
+**Remember:** A running total keeps adding the current value to the previous total.
+
+---
+
+### 57. Find Consecutive Login Dates
+
+**Question:** Find users who logged in on consecutive days.
+
+Suppose we have a table:
+
+`Logins(user_id, login_date)`
+
+We can use the `LAG()` window function to access the previous row's date.
+
+**SQL Query:**
+
+```sql
+SELECT user_id, login_date
+FROM (
+    SELECT
+        user_id,
+        login_date,
+        LAG(login_date) OVER (
+            PARTITION BY user_id
+            ORDER BY login_date
+        ) AS previous_date
+    FROM Logins
+) AS LoginDetails
+WHERE DATEDIFF(login_date, previous_date) = 1;
+```
+
+**Explanation:**
+1. `PARTITION BY user_id` separates records for each user.
+2. `ORDER BY login_date` arranges dates chronologically.
+3. `LAG(login_date)` retrieves the previous login date.
+4. `DATEDIFF()` calculates the difference between two dates.
+5. `WHERE ... = 1` selects consecutive-day logins.
+
+**Important:** This query uses MySQL's `DATEDIFF(date1, date2)` syntax.
+
+**Remember:** `LAG()` means look at the previous row; `LEAD()` means look at the next row.
+
+---
+
+### 58. Find Missing IDs in a Sequence
+
+**Question:** How do you find missing employee IDs?
+
+Suppose the employee IDs are:
+
+`1, 2, 3, 5, 6, 8`
+
+The missing IDs are `4` and `7`.
+
+If we have a separate table called `NumberSequence` containing all expected IDs, we can use `NOT EXISTS`.
+
+**SQL Query:**
+
+```sql
+SELECT N.id
+FROM NumberSequence N
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Employees E
+    WHERE E.emp_id = N.id
+);
+```
+
+**Explanation:**
+- `NumberSequence` contains all expected IDs.
+- The subquery checks whether each ID exists in Employees.
+- `NOT EXISTS` returns IDs for which no matching employee is found.
+
+**Alternative using LEFT JOIN:**
+
+```sql
+SELECT N.id
+FROM NumberSequence N
+LEFT JOIN Employees E
+    ON N.id = E.emp_id
+WHERE E.emp_id IS NULL;
+```
+
+**Remember:** `NOT EXISTS` finds records that do not have a matching record in another table.
+
+---
+
+### 59. Delete Duplicate Rows While Keeping One
+
+**Question:** How do you remove duplicate employee records while keeping one copy?
+
+Suppose an employee table contains duplicate email addresses.
+
+We can use `ROW_NUMBER()` to identify duplicates.
+
+**Step 1: Identify duplicates**
+
+```sql
+SELECT *,
+       ROW_NUMBER() OVER (
+           PARTITION BY email
+           ORDER BY emp_id
+       ) AS row_num
+FROM Employees;
+```
+
+**Explanation:**
+- `PARTITION BY email` groups employees with the same email.
+- `ORDER BY emp_id` decides which row is kept first.
+- `ROW_NUMBER()` assigns 1, 2, 3, etc. within each group.
+- `row_num = 1` represents the row we keep.
+- `row_num > 1` represents duplicate rows.
+
+**Step 2: Preview the duplicate records**
+
+```sql
+WITH DuplicateRecords AS (
+    SELECT emp_id,
+           ROW_NUMBER() OVER (
+               PARTITION BY email
+               ORDER BY emp_id
+           ) AS row_num
+    FROM Employees
+)
+SELECT *
+FROM DuplicateRecords
+WHERE row_num > 1;
+```
+
+**Step 3: Delete duplicates (MySQL 8.0+)**
+
+```sql
+DELETE E
+FROM Employees E
+JOIN (
+    SELECT emp_id
+    FROM (
+        SELECT emp_id,
+               ROW_NUMBER() OVER (
+                   PARTITION BY email
+                   ORDER BY emp_id
+               ) AS row_num
+        FROM Employees
+    ) AS Ranked
+    WHERE row_num > 1
+) AS D
+ON E.emp_id = D.emp_id;
+```
+
+**Important safety points:**
+- Take a backup before deleting records.
+- Run the preview query first.
+- Ensure `emp_id` uniquely identifies each row.
+- Use a transaction where supported so you can review before committing.
+
+**Remember:** `ROW_NUMBER()` helps identify duplicates; keep row 1 and remove rows greater than 1.
+
+---
+
+## QUICK REVISION
+
+| Concept | Key SQL feature |
+|---|---|
+| Running total | `SUM() OVER()` |
+| Previous row value | `LAG()` |
+| Next row value | `LEAD()` |
+| Date difference in MySQL | `DATEDIFF()` |
+| Find missing records | `NOT EXISTS` |
+| Find unmatched records | `LEFT JOIN ... IS NULL` |
+| Identify duplicate rows | `ROW_NUMBER()` |
+| Keep one duplicate | `row_num = 1` |
+
+## INTERVIEW PRACTICE QUESTIONS
+
+1. What is the difference between `LAG()` and `LEAD()`?
+2. What is a running total?
+3. Why do we use `PARTITION BY` with window functions?
+4. What is the difference between `NOT EXISTS` and `NOT IN`?
+5. How can you delete duplicate records without deleting the original record?
+6. Why should you preview duplicate records before deleting them?
+
+**Next Part:** SQL interview problems involving employee-manager hierarchies, pagination, and advanced query patterns.
