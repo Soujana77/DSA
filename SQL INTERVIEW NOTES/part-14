@@ -1,0 +1,233 @@
+# SQL INTERVIEW NOTES – PART 14
+## Advanced SQL Interview Queries (Concepts 60–63)
+
+### 60. Employee-Manager Hierarchy Using SELF JOIN
+
+**Question:** How do you display each employee along with their manager's name?
+
+In many organizations, an employee reports to another employee who acts as their manager.
+
+**Example table: Employees**
+
+| emp_id | name | manager_id |
+|---|---|---|
+| 1 | Asha | NULL |
+| 2 | Ravi | 1 |
+| 3 | Neha | 1 |
+| 4 | Aman | 2 |
+
+Here, `manager_id` refers to another employee's `emp_id`.
+
+**SQL Query:**
+
+```sql
+SELECT
+    E.name AS employee,
+    M.name AS manager
+FROM Employees E
+LEFT JOIN Employees M
+    ON E.manager_id = M.emp_id;
+```
+
+**Output:**
+
+| employee | manager |
+|---|---|
+| Asha | NULL |
+| Ravi | Asha |
+| Neha | Asha |
+| Aman | Ravi |
+
+**Explanation:**
+- `Employees E` represents the employee.
+- `Employees M` represents the manager.
+- Both aliases refer to the same table.
+- The JOIN matches the employee's `manager_id` with the manager's `emp_id`.
+- `LEFT JOIN` keeps employees who do not have a manager.
+
+**Remember:** SELF JOIN means joining a table with itself.
+
+---
+
+### 61. Pagination Using LIMIT and OFFSET
+
+**Question:** How do you retrieve records page by page?
+
+Pagination divides a large result into smaller sections, such as displaying 10 employees per page.
+
+**SQL Query – First Page:**
+
+```sql
+SELECT *
+FROM Employees
+ORDER BY emp_id
+LIMIT 10 OFFSET 0;
+```
+
+**SQL Query – Second Page:**
+
+```sql
+SELECT *
+FROM Employees
+ORDER BY emp_id
+LIMIT 10 OFFSET 10;
+```
+
+**SQL Query – Third Page:**
+
+```sql
+SELECT *
+FROM Employees
+ORDER BY emp_id
+LIMIT 10 OFFSET 20;
+```
+
+**Explanation:**
+- `LIMIT 10` returns a maximum of 10 rows.
+- `OFFSET 0` skips zero rows.
+- `OFFSET 10` skips the first 10 rows.
+- `OFFSET 20` skips the first 20 rows.
+- `ORDER BY` provides a consistent order for pagination.
+
+**Formula:**
+
+```text
+OFFSET = (Page Number - 1) × Page Size
+```
+
+For example, page 4 with 10 records per page:
+
+`OFFSET = (4 - 1) × 10 = 30`
+
+**Remember:** LIMIT controls how many rows are returned; OFFSET controls how many rows are skipped.
+
+---
+
+### 62. Find Employees Who Joined in the Last 30 Days
+
+**Question:** How do you retrieve employees who joined within the last 30 days?
+
+Assume the table contains:
+
+`Employees(emp_id, name, joining_date)`
+
+**SQL Query (MySQL):**
+
+```sql
+SELECT *
+FROM Employees
+WHERE joining_date >=
+      CURDATE() - INTERVAL 30 DAY
+  AND joining_date <= CURDATE();
+```
+
+**Explanation:**
+- `CURDATE()` returns the current date.
+- `INTERVAL 30 DAY` represents a period of 30 days.
+- Subtracting it from the current date gives the date 30 days ago.
+- The condition selects employees who joined between that date and today.
+
+**Other useful date queries:**
+
+Find employees who joined in 2026:
+
+```sql
+SELECT *
+FROM Employees
+WHERE YEAR(joining_date) = 2026;
+```
+
+Find employees who joined in January:
+
+```sql
+SELECT *
+FROM Employees
+WHERE MONTH(joining_date) = 1;
+```
+
+Find employees who joined before 2025:
+
+```sql
+SELECT *
+FROM Employees
+WHERE joining_date < '2025-01-01';
+```
+
+**Remember:** Use `CURDATE()` for today's date and `INTERVAL` for date calculations in MySQL.
+
+---
+
+### 63. Conditional Counting Using CASE WHEN
+
+**Question:** How do you count employees in different salary categories in a single query?
+
+Suppose:
+- Salary above or equal to 50,000 = High Salary
+- Salary below 50,000 = Low Salary
+
+**SQL Query:**
+
+```sql
+SELECT
+    COUNT(
+        CASE
+            WHEN salary >= 50000 THEN 1
+        END
+    ) AS high_salary_count,
+
+    COUNT(
+        CASE
+            WHEN salary < 50000 THEN 1
+        END
+    ) AS low_salary_count
+
+FROM Employees;
+```
+
+**Explanation:**
+- `CASE WHEN` checks a condition.
+- If the condition is true, it returns `1`.
+- If the condition is false, it returns `NULL`.
+- `COUNT(expression)` counts only non-NULL values.
+- Both categories are calculated in one query.
+
+**Another example – Categorize employees:**
+
+```sql
+SELECT
+    name,
+    salary,
+    CASE
+        WHEN salary >= 50000 THEN 'High'
+        WHEN salary >= 30000 THEN 'Medium'
+        ELSE 'Low'
+    END AS salary_category
+FROM Employees;
+```
+
+**Remember:** `CASE WHEN` works like if-elif-else in Python.
+
+---
+
+## QUICK REVISION
+
+| Concept | Important SQL feature |
+|---|---|
+| Employee-manager relationship | SELF JOIN |
+| Page-wise records | LIMIT and OFFSET |
+| Last 30 days | CURDATE() and INTERVAL |
+| Extract year | YEAR() |
+| Extract month | MONTH() |
+| Conditional calculations | CASE WHEN |
+| Conditional counting | COUNT(CASE WHEN...) |
+
+## INTERVIEW PRACTICE QUESTIONS
+
+1. What is a SELF JOIN? Give a real-world example.
+2. What is the difference between LIMIT and OFFSET?
+3. How do you calculate the OFFSET for page 5 with 20 records per page?
+4. How do you find employees who joined in the current year?
+5. What is the purpose of CASE WHEN?
+6. How can you count multiple categories in a single SQL query?
+
+**Next Part:** Advanced SQL concepts – PIVOT, conditional aggregation, query optimization, and EXPLAIN.
