@@ -1,0 +1,234 @@
+# SQL INTERVIEW NOTES – PART 15
+## Advanced SQL Concepts (Concepts 64–67)
+
+### 64. PIVOT and Conditional Aggregation
+
+**Question:** How do you convert rows into columns in SQL?
+
+PIVOT means converting data from rows into columns to make reports easier to read.
+
+Suppose we have a `Sales` table:
+
+| employee | department | amount |
+|---|---|---:|
+| Asha | CSE | 50000 |
+| Ravi | ECE | 30000 |
+| Neha | CSE | 40000 |
+| Aman | ECE | 20000 |
+
+**Using conditional aggregation in MySQL:**
+
+```sql
+SELECT
+    employee,
+    SUM(CASE WHEN department = 'CSE'
+        THEN amount ELSE 0 END) AS CSE_Sales,
+    SUM(CASE WHEN department = 'ECE'
+        THEN amount ELSE 0 END) AS ECE_Sales
+FROM Sales
+GROUP BY employee;
+```
+
+**Explanation:**
+- `CASE WHEN` checks the department.
+- `SUM()` adds the matching sales amount.
+- Each department becomes a separate output column.
+- `GROUP BY` groups records by employee.
+
+**Important:** MySQL does not have a dedicated PIVOT keyword. Conditional aggregation is a common alternative.
+
+**Remember:** PIVOT = Rows to columns.
+
+---
+
+### 65. SQL Query Optimization
+
+**Question:** What is query optimization?
+
+Query optimization is the process of improving SQL queries so they execute faster and use fewer resources.
+
+**Important optimization techniques:**
+
+**1. Use indexes**
+
+```sql
+CREATE INDEX idx_employee_name
+ON Employees(name);
+```
+
+An index helps the database locate matching records faster.
+
+**2. Avoid SELECT * when unnecessary**
+
+Instead of:
+
+```sql
+SELECT *
+FROM Employees;
+```
+
+Use:
+
+```sql
+SELECT emp_id, name
+FROM Employees;
+```
+
+This retrieves only the required columns.
+
+**3. Use WHERE to filter records**
+
+```sql
+SELECT *
+FROM Employees
+WHERE department = 'CSE';
+```
+
+**4. Avoid unnecessary subqueries**
+
+When appropriate, use JOINs or other efficient query structures.
+
+**5. Avoid functions on indexed columns in filters when possible**
+
+Instead of:
+
+```sql
+SELECT *
+FROM Employees
+WHERE YEAR(joining_date) = 2026;
+```
+
+Prefer:
+
+```sql
+SELECT *
+FROM Employees
+WHERE joining_date >= '2026-01-01'
+  AND joining_date < '2027-01-01';
+```
+
+**Remember:** Query optimization = Get the required result with less work.
+
+---
+
+### 66. EXPLAIN Command
+
+**Question:** How do you check how a SQL query will execute?
+
+`EXPLAIN` displays the database's execution plan for a query.
+
+It helps developers understand how the database accesses tables and whether indexes are being used.
+
+**Example:**
+
+```sql
+EXPLAIN
+SELECT *
+FROM Employees
+WHERE emp_id = 10;
+```
+
+**Important EXPLAIN output fields in MySQL:**
+
+| Field | Meaning |
+|---|---|
+| id | Query block identifier |
+| select_type | Type of SELECT operation |
+| table | Table being accessed |
+| type | Access method |
+| possible_keys | Indexes that might be used |
+| key | Index actually selected |
+| rows | Estimated rows examined |
+| Extra | Additional execution information |
+
+**Important `type` values:**
+
+- `const`: A single-row lookup using a unique or primary key.
+- `eq_ref`: One matching row for each preceding row in a join.
+- `ref`: Lookup using a non-unique index.
+- `range`: Reads a range of index values.
+- `index`: Scans an index.
+- `ALL`: Full table scan.
+
+A full table scan is not always bad; it can be appropriate for small tables or queries returning many rows.
+
+**Remember:** EXPLAIN = Understand the query execution plan.
+
+---
+
+### 67. Composite Index
+
+**Question:** What is a composite index?
+
+A composite index is an index created on two or more columns of a table.
+
+It can improve queries that filter or sort using the indexed columns in a useful order.
+
+**Example:**
+
+```sql
+CREATE INDEX idx_dept_salary
+ON Employees(department, salary);
+```
+
+This creates an index on:
+1. Department
+2. Salary
+
+**Example query:**
+
+```sql
+SELECT *
+FROM Employees
+WHERE department = 'CSE'
+  AND salary > 40000;
+```
+
+The composite index may help this query.
+
+**Important concept – Leftmost Prefix Rule:**
+
+For an index on `(department, salary)`:
+
+| Query condition | Can use the composite index efficiently? |
+|---|---|
+| department | Yes |
+| department and salary | Yes |
+| salary only | Generally not for a direct lookup |
+
+The database optimizer makes the final decision about index usage.
+
+**Single-column vs Composite Index:**
+
+| Single-column index | Composite index |
+|---|---|
+| Created on one column | Created on multiple columns |
+| Example: name | Example: department, salary |
+| Useful for searches on that column | Useful for suitable combinations and prefixes |
+
+**Remember:** Column order matters in a composite index.
+
+---
+
+## QUICK REVISION
+
+| Concept | Key point |
+|---|---|
+| PIVOT | Converts rows into columns |
+| Conditional aggregation | Uses CASE WHEN with SUM or COUNT |
+| Query optimization | Improves query performance |
+| EXPLAIN | Shows the execution plan |
+| Composite index | Index on multiple columns |
+| Leftmost Prefix Rule | Leading index columns matter |
+
+## INTERVIEW PRACTICE QUESTIONS
+
+1. What is PIVOT in SQL?
+2. How can you perform PIVOT in MySQL?
+3. What are five techniques for optimizing SQL queries?
+4. What is the purpose of EXPLAIN?
+5. What does a full table scan mean?
+6. What is a composite index?
+7. Explain the Leftmost Prefix Rule with an example.
+
+**Next Part:** SQL interview preparation – database design, keys, advanced constraints, and real-world database scenarios.
