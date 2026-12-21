@@ -1,0 +1,326 @@
+# SQL INTERVIEW NOTES – PART 16
+## Database Design and Real-World SQL (Concepts 68–71)
+
+### 68. Types of Keys in DBMS
+
+**Question:** What are the different types of keys in DBMS?
+
+A key is an attribute or combination of attributes used to identify records uniquely or establish relationships between tables.
+
+**Important types of keys:**
+
+**1. Primary Key**
+- Uniquely identifies every record.
+- Cannot contain NULL values.
+- Only one primary key constraint per table, though it can contain multiple columns.
+
+```sql
+CREATE TABLE Students (
+    student_id INT PRIMARY KEY,
+    name VARCHAR(50)
+);
+```
+
+**2. Candidate Key**
+- A minimal set of columns that can uniquely identify a record.
+- A table may have multiple candidate keys.
+- One candidate key is selected as the primary key.
+
+**3. Alternate Key**
+- Candidate keys that were not selected as the primary key.
+
+**4. Foreign Key**
+- Creates a relationship between two tables.
+- References a candidate key, commonly the primary key, in another table.
+
+```sql
+CREATE TABLE Orders (
+    order_id INT PRIMARY KEY,
+    student_id INT,
+    FOREIGN KEY (student_id)
+        REFERENCES Students(student_id)
+);
+```
+
+**5. Composite Key**
+- A key consisting of two or more columns.
+
+```sql
+CREATE TABLE Enrollment (
+    student_id INT,
+    course_id INT,
+    PRIMARY KEY (student_id, course_id)
+);
+```
+
+**6. Super Key**
+- Any set of one or more attributes that uniquely identifies a record.
+- It may contain additional unnecessary attributes.
+
+**Comparison table:**
+
+| Key | Main purpose |
+|---|---|
+| Primary Key | Main unique identifier |
+| Candidate Key | Minimal possible unique identifier |
+| Alternate Key | Candidate key not selected as primary |
+| Foreign Key | Establishes relationships |
+| Composite Key | Uses multiple columns |
+| Super Key | Any unique identifying combination |
+
+**Remember:**
+- Candidate = Possible primary keys.
+- Primary = Selected candidate key.
+- Alternate = Remaining candidate keys.
+- Foreign = Connects tables.
+- Composite = Combination of columns.
+
+---
+
+### 69. ON DELETE and ON UPDATE CASCADE
+
+**Question:** What is CASCADE in SQL?
+
+CASCADE automatically applies certain changes in a child table when the referenced record in the parent table is changed or deleted.
+
+**Example:**
+
+We have two tables:
+
+- Departments – Parent table.
+- Employees – Child table.
+
+**SQL Query:**
+
+```sql
+CREATE TABLE Departments (
+    dept_id INT PRIMARY KEY,
+    dept_name VARCHAR(50)
+);
+
+CREATE TABLE Employees (
+    emp_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    dept_id INT,
+    FOREIGN KEY (dept_id)
+        REFERENCES Departments(dept_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+```
+
+**ON DELETE CASCADE**
+
+If a department is deleted, its associated employee records are automatically deleted.
+
+**ON UPDATE CASCADE**
+
+If a referenced department ID changes, the corresponding foreign key values in Employees are automatically updated.
+
+**Other referential actions:**
+
+| Action | Meaning |
+|---|---|
+| CASCADE | Automatically propagates changes |
+| SET NULL | Sets child foreign key to NULL |
+| RESTRICT | Prevents the parent change |
+| NO ACTION | Prevents invalid references; behavior depends on DBMS |
+
+**Example of SET NULL:**
+
+```sql
+FOREIGN KEY (dept_id)
+REFERENCES Departments(dept_id)
+ON DELETE SET NULL
+```
+
+The child column must allow NULL values.
+
+**Remember:** CASCADE = Changes flow from parent to child.
+
+---
+
+### 70. ER Model – Entity Relationship Model
+
+**Question:** What is an ER model in DBMS?
+
+An Entity Relationship Model is a conceptual representation of a database that shows entities, their attributes, and relationships.
+
+It is commonly represented using an ER diagram.
+
+**Important components:**
+
+**1. Entity**
+
+An entity is a real-world object about which data is stored.
+
+Examples:
+- Student
+- Employee
+- Department
+- Project
+
+**2. Attribute**
+
+An attribute describes an entity.
+
+Example: Student has:
+- Student_ID
+- Name
+- Age
+- Email
+
+**3. Relationship**
+
+A relationship describes how entities are connected.
+
+Example:
+- A student enrolls in a course.
+- An employee works in a department.
+
+**Types of relationships:**
+
+| Relationship | Meaning | Example |
+|---|---|---|
+| One-to-One (1:1) | One record relates to one record | Person and passport |
+| One-to-Many (1:M) | One record relates to many records | Department and employees |
+| Many-to-Many (M:N) | Many records relate to many records | Students and courses |
+
+**Simple example:**
+
+Department → Employees
+
+One department can have many employees, but each employee belongs to one department.
+
+**How to represent an ER diagram:**
+
+| Symbol | Meaning |
+|---|---|
+| Rectangle | Entity |
+| Oval | Attribute |
+| Diamond | Relationship |
+| Underlined attribute | Key attribute |
+
+**Remember:** ER = Entity + Attributes + Relationships.
+
+---
+
+### 71. SQL Database Relationships
+
+**Question:** What are the different types of relationships in a relational database?
+
+Relationships connect tables using keys.
+
+**1. One-to-One Relationship (1:1)**
+
+One record in Table A is associated with one record in Table B.
+
+Example: Person and Passport.
+
+**Implementation:**
+
+```sql
+CREATE TABLE Person (
+    person_id INT PRIMARY KEY,
+    name VARCHAR(50)
+);
+
+CREATE TABLE Passport (
+    passport_id INT PRIMARY KEY,
+    person_id INT UNIQUE,
+    FOREIGN KEY (person_id)
+        REFERENCES Person(person_id)
+);
+```
+
+The UNIQUE constraint ensures that a person can have at most one passport record.
+
+**2. One-to-Many Relationship (1:M)**
+
+One record in a parent table can be related to multiple records in a child table.
+
+Example: One department has many employees.
+
+```sql
+CREATE TABLE Employees (
+    emp_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    dept_id INT,
+    FOREIGN KEY (dept_id)
+        REFERENCES Departments(dept_id)
+);
+```
+
+**3. Many-to-Many Relationship (M:N)**
+
+Multiple records in one table can relate to multiple records in another table.
+
+Example:
+- One student can enroll in multiple courses.
+- One course can have multiple students.
+
+We use a junction table (also called a bridge table).
+
+```sql
+CREATE TABLE Students (
+    student_id INT PRIMARY KEY,
+    name VARCHAR(50)
+);
+
+CREATE TABLE Courses (
+    course_id INT PRIMARY KEY,
+    course_name VARCHAR(50)
+);
+
+CREATE TABLE Enrollment (
+    student_id INT,
+    course_id INT,
+    PRIMARY KEY (student_id, course_id),
+    FOREIGN KEY (student_id)
+        REFERENCES Students(student_id),
+    FOREIGN KEY (course_id)
+        REFERENCES Courses(course_id)
+);
+```
+
+**Comparison:**
+
+| Relationship | Example | Implementation |
+|---|---|---|
+| 1:1 | Person–Passport | Foreign key + UNIQUE |
+| 1:M | Department–Employees | Foreign key on many side |
+| M:N | Students–Courses | Junction table |
+
+**Remember:**
+- 1:1 = One to one.
+- 1:M = One parent, many children.
+- M:N = Use a junction table.
+
+---
+
+## QUICK REVISION
+
+| Concept | Important keyword |
+|---|---|
+| Primary Key | Unique identifier |
+| Candidate Key | Minimal unique key |
+| Alternate Key | Unselected candidate key |
+| Composite Key | Multiple columns |
+| CASCADE | Automatic propagation |
+| ER Model | Entities and relationships |
+| 1:1 | One-to-one |
+| 1:M | One-to-many |
+| M:N | Junction table |
+
+## INTERVIEW PRACTICE QUESTIONS
+
+1. What is the difference between a candidate key and a primary key?
+2. Can a table have multiple candidate keys?
+3. What is the difference between a primary key and a unique key?
+4. Explain ON DELETE CASCADE with an example.
+5. What is an ER diagram?
+6. What is the difference between 1:M and M:N relationships?
+7. Why do we need a junction table for a many-to-many relationship?
+8. Can a foreign key contain duplicate values?
+
+**Next Part:** Advanced database concepts – transactions in real-world applications, database locks, concurrency problems, and SQL security.
